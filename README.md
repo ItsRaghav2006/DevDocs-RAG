@@ -106,3 +106,37 @@ curl -X POST http://127.0.0.1:8000/search `
 6. Streamlit UI
 7. Evaluation
 8. Hardening
+
+## Phase 5: local grounded answers with Ollama
+
+Install Ollama for Windows from [ollama.com](https://ollama.com), then download and start the local model:
+
+```powershell
+ollama pull qwen2.5:3b
+ollama serve
+```
+
+Local inference is free, but uses your computer's CPU, memory, and optionally GPU. Docker reaches Windows Ollama through `host.docker.internal`, never `localhost`. Configure:
+
+```text
+OLLAMA_BASE_URL=http://host.docker.internal:11434
+LLM_MODEL=qwen2.5:3b
+LLM_TIMEOUT_SECONDS=120
+```
+
+Ask a grounded question after building the retrieval indexes:
+
+```powershell
+curl -X POST http://127.0.0.1:8000/ask `
+  -H "Content-Type: application/json" `
+  -d '{"question":"How do I use FastAPI dependencies?","top_k":5}'
+```
+
+The response contains `answer`, `answerable`, numbered-citation sources, and stage timings. Answers without valid citations are replaced with a refusal.
+
+Run checks in Docker:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm api sh -c "python -m pip install --no-cache-dir '.[dev]' && ruff check ."
+docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm api sh -c "python -m pip install --no-cache-dir '.[dev]' && pytest -v"
+```

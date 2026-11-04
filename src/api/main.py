@@ -9,10 +9,14 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from src.api.schemas import (
+    AskRequest,
+    AskResponse,
     SearchRequest,
     SearchResponse,
     SearchResultResponse,
 )
+from src.generation.grounded import build_prompt, validate_answer
+from src.generation.ollama import OllamaError, OllamaProvider
 from src.retrieval.bm25_search import BM25Searcher
 from src.retrieval.embeddings import DEFAULT_EMBEDDING_MODEL, EmbeddingError
 from src.retrieval.hybrid_search import HybridSearcher
@@ -83,6 +87,15 @@ def _get_hybrid_searcher() -> HybridSearcher:
     )
 
 
+@lru_cache(maxsize=1)
+def _get_llm_provider() -> OllamaProvider:
+    return OllamaProvider(
+        os.getenv("OLLAMA_BASE_URL", "http://host.docker.internal:11434"),
+        os.getenv("LLM_MODEL", "qwen2.5:3b"),
+        _get_int_setting("LLM_TIMEOUT_SECONDS", 120),
+    )
+
+
 app = FastAPI(
     title="DevDocs RAG",
     version="0.1.0",
@@ -130,4 +143,27 @@ def vector_search(request: SearchRequest) -> SearchResponse:
             for result in results
         ],
         timings_ms=timings,
+    )
+
+
+@app.post("/ask", response_model=AskResponse, tags=["generation"])
+def ask(request: AskRequest) -> AskResponse:
+    """Retrieve evidence and generate a citation-validated local answer."""
+    started = perf_counter()
+    try:
+        retrieval = _get_hybrid_searcher().search(request.question, top_k=request.top_k)
+        sources = retrieval.results
+        raw_answer = _get_llm_provider().generate(build_prompt(request.question, sources))
+    except (FileNotFoundError, IndexArtifactError) as error:
+        raise HTTPException(
+            status_code=503, detail="Retrieval artifacts are unavailable"
+        ) from error
+    except OllamaError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    answer, answerable = validate_answer(raw_answer, len(sources))
+    return AskResponse(
+        answer=answer,
+        answerable=answerable,
+        sources=[SearchResultResponse(**source) for source in sources],
+        timings_ms={**retrieval.timings_ms, "total": (perf_counter() - started) * 1_000},
     )

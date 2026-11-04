@@ -32,3 +32,15 @@ class SearchResponse(BaseModel):
 
     results: list[SearchResultResponse]
     timings_ms: dict[str, float]
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=10_000)
+    top_k: int = Field(default=5, ge=1, le=20)
+
+
+class AskResponse(BaseModel):
+    answer: str
+    answerable: bool
+    sources: list[SearchResultResponse]
+    timings_ms: dict[str, float]
