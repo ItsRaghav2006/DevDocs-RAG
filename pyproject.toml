@@ -12,6 +12,7 @@ dependencies = [
     "faiss-cpu==1.10.0",
     "fastapi==0.128.0",
     "numpy==2.2.2",
+    "rank-bm25==0.2.2",
     "sentence-transformers==3.4.1",
     "uvicorn[standard]==0.40.0",
 ]

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -10,10 +12,11 @@ class SearchRequest(BaseModel):
 
     query: str = Field(min_length=1, max_length=10_000)
     top_k: int = Field(default=5, ge=1, le=100)
+    mode: Literal["vector", "hybrid"] = "hybrid"
 
 
 class SearchResultResponse(BaseModel):
-    """A retrieved chunk and its cosine similarity score."""
+    """A retrieved chunk; score is cosine similarity or final reranker relevance."""
 
     chunk_id: str
     doc_id: str

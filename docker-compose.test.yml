@@ -1,5 +1,6 @@
 services:
   api:
     volumes:
+      - ./pyproject.toml:/app/pyproject.toml:ro
       - ./src:/app/src:ro
       - ./tests:/app/tests:ro

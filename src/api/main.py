@@ -13,7 +13,10 @@ from src.api.schemas import (
     SearchResponse,
     SearchResultResponse,
 )
+from src.retrieval.bm25_search import BM25Searcher
 from src.retrieval.embeddings import DEFAULT_EMBEDDING_MODEL, EmbeddingError
+from src.retrieval.hybrid_search import HybridSearcher
+from src.retrieval.reranker import DEFAULT_RERANK_MODEL, CrossEncoderReranker
 from src.retrieval.search import VectorSearcher
 from src.retrieval.vector_store import IndexArtifactError
 
@@ -67,6 +70,19 @@ def _get_vector_searcher() -> VectorSearcher:
     return VectorSearcher.from_directory(index_directory, model_name=model_name)
 
 
+@lru_cache(maxsize=1)
+def _get_hybrid_searcher() -> HybridSearcher:
+    corpus_path = Path(os.getenv("PROCESSED_CHUNKS_PATH", "data/processed/fastapi_chunks.jsonl"))
+    return HybridSearcher(
+        _get_vector_searcher(),
+        BM25Searcher.from_jsonl(corpus_path),
+        CrossEncoderReranker(os.getenv("RERANK_MODEL", DEFAULT_RERANK_MODEL)),
+        candidate_limit=_get_int_setting("TOP_N_CANDIDATES", 50),
+        rerank_limit=_get_int_setting("RERANK_CANDIDATES", 30),
+        rrf_k=_get_int_setting("RRF_K", 60),
+    )
+
+
 app = FastAPI(
     title="DevDocs RAG",
     version="0.1.0",
@@ -88,11 +104,16 @@ def get_config() -> ConfigResponse:
 
 @app.post("/search", response_model=SearchResponse, tags=["search"])
 def vector_search(request: SearchRequest) -> SearchResponse:
-    """Run Phase 3 vector-only retrieval against the persisted FAISS index."""
+    """Run vector-only or Phase 4 hybrid retrieval."""
     start = perf_counter()
     try:
-        searcher = _get_vector_searcher()
-        results = searcher.search(request.query, top_k=request.top_k)
+        if request.mode == "vector":
+            results = _get_vector_searcher().search(request.query, top_k=request.top_k)
+            timings = {"total": (perf_counter() - start) * 1_000}
+        else:
+            response = _get_hybrid_searcher().search(request.query, top_k=request.top_k)
+            results = response.results
+            timings = response.timings_ms
     except FileNotFoundError as error:
         raise HTTPException(status_code=503, detail="Vector index is not built") from error
     except IndexArtifactError as error:
@@ -101,10 +122,12 @@ def vector_search(request: SearchRequest) -> SearchResponse:
     except (EmbeddingError, ValueError) as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
-    elapsed_ms = (perf_counter() - start) * 1_000
     return SearchResponse(
         results=[
-            SearchResultResponse(score=result.score, **result.metadata) for result in results
+            SearchResultResponse(score=result.score, **result.metadata)
+            if hasattr(result, "metadata")
+            else SearchResultResponse(**result)
+            for result in results
         ],
-        timings_ms={"total": elapsed_ms},
+        timings_ms=timings,
     )
