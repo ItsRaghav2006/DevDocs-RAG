@@ -3,3 +3,6 @@ services:
     build: .
     ports:
       - "8000:8000"
+    volumes:
+      - ./data/processed:/app/data/processed:ro
+      - ./data/index:/app/data/index

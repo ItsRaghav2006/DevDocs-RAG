@@ -1,9 +1,21 @@
 """FastAPI application entry point."""
 
 import os
+from functools import lru_cache
+from pathlib import Path
+from time import perf_counter
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+
+from src.api.schemas import (
+    SearchRequest,
+    SearchResponse,
+    SearchResultResponse,
+)
+from src.retrieval.embeddings import DEFAULT_EMBEDDING_MODEL, EmbeddingError
+from src.retrieval.search import VectorSearcher
+from src.retrieval.vector_store import IndexArtifactError
 
 
 class HealthResponse(BaseModel):
@@ -47,6 +59,14 @@ def get_public_config() -> ConfigResponse:
     )
 
 
+@lru_cache(maxsize=1)
+def _get_vector_searcher() -> VectorSearcher:
+    """Load the local vector search artifacts once, after they have been built."""
+    index_directory = Path(os.getenv("VECTOR_INDEX_DIR", "data/index"))
+    model_name = os.getenv("EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL)
+    return VectorSearcher.from_directory(index_directory, model_name=model_name)
+
+
 app = FastAPI(
     title="DevDocs RAG",
     version="0.1.0",
@@ -64,3 +84,27 @@ def health_check() -> HealthResponse:
 def get_config() -> ConfigResponse:
     """Expose active, safe configuration for retrieval experiment reproducibility."""
     return get_public_config()
+
+
+@app.post("/search", response_model=SearchResponse, tags=["search"])
+def vector_search(request: SearchRequest) -> SearchResponse:
+    """Run Phase 3 vector-only retrieval against the persisted FAISS index."""
+    start = perf_counter()
+    try:
+        searcher = _get_vector_searcher()
+        results = searcher.search(request.query, top_k=request.top_k)
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=503, detail="Vector index is not built") from error
+    except IndexArtifactError as error:
+        detail = f"Vector index is incompatible: {error}"
+        raise HTTPException(status_code=503, detail=detail) from error
+    except (EmbeddingError, ValueError) as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+    elapsed_ms = (perf_counter() - start) * 1_000
+    return SearchResponse(
+        results=[
+            SearchResultResponse(score=result.score, **result.metadata) for result in results
+        ],
+        timings_ms={"total": elapsed_ms},
+    )

@@ -69,6 +69,33 @@ python -m src.ingestion.build_index `
 
 Raw source files live in `data/raw/`; generated JSONL lives in `data/processed/`. Each JSONL record contains `chunk_id`, `doc_id`, `source`, `heading_path`, `text`, and `token_count`. The tokenizer is intentionally a deterministic whitespace approximation at this phase; model-token counts will be introduced only when the embedding model is added.
 
+## Phase 3: vector search
+
+Vector search uses `BAAI/bge-small-en-v1.5` with Sentence Transformers, NumPy, and CPU-only FAISS. Document chunks are embedded as-is; user queries receive BGE's retrieval instruction prefix before embedding. All vectors are L2-normalized, allowing FAISS `IndexFlatIP` to perform exact cosine-similarity search.
+
+Install the dependencies, then build the index from the Phase 2 JSONL output:
+
+```powershell
+python -m pip install -e ".[dev]"
+python -m src.retrieval.build_vector_index `
+  --input data/processed/fastapi_chunks.jsonl `
+  --output-dir data/index `
+  --batch-size 32
+```
+
+This writes three generated, Git-ignored files: `fastapi.faiss`, `fastapi.metadata.jsonl`, and `fastapi.manifest.json`. The manifest records the embedding-model identity, vector count, dimension, and a metadata checksum. The API refuses to serve an absent or incompatible artifact set.
+
+Start the API and run a vector-only search:
+
+```powershell
+uvicorn src.api.main:app --reload
+curl -X POST http://127.0.0.1:8000/search `
+  -H "Content-Type: application/json" `
+  -d '{"query":"How do I add a dependency before every request?","top_k":5}'
+```
+
+`/search` is intentionally vector-only in Phase 3. BM25, fusion, re-ranking, and answer generation are deferred to later approved phases.
+
 ## Phase plan
 
 1. Setup - complete

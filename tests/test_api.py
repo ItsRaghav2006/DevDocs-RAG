@@ -47,3 +47,17 @@ def test_config_endpoint_returns_safe_default_configuration(monkeypatch: MonkeyP
         "rrf_k": 60,
         "llm_provider": "anthropic",
     }
+
+
+def test_search_returns_clear_error_when_index_is_missing(monkeypatch: MonkeyPatch) -> None:
+    """Vector search should not pretend to be available before indexing completes."""
+    monkeypatch.setenv("VECTOR_INDEX_DIR", "missing-index-directory")
+    from src.api.main import _get_vector_searcher
+
+    _get_vector_searcher.cache_clear()
+    client = TestClient(app)
+
+    response = client.post("/search", json={"query": "How do dependencies work?"})
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Vector index is not built"}
