@@ -44,3 +44,65 @@ class AskResponse(BaseModel):
     answerable: bool
     sources: list[SearchResultResponse]
     timings_ms: dict[str, float]
+
+
+class KnowledgeBaseRequest(BaseModel):
+    id: str
+    name: str
+
+
+class KnowledgeBaseResponse(BaseModel):
+    id: str
+    name: str
+    built_in: bool
+
+
+class DocumentResponse(BaseModel):
+    id: str
+    original_filename: str
+    internal_filename: str
+    extension: str
+    sha256: str
+    size_bytes: int
+    uploaded_at: str
+    status: str = "queued"
+    chunk_count: int = 0
+    error: str | None = None
+
+
+class DocumentListResponse(BaseModel):
+    id: str
+    original_filename: str
+    extension: str
+    size_bytes: int
+    uploaded_at: str
+    status: str
+    chunk_count: int
+    error: str | None = None
+
+
+class JobRequest(BaseModel):
+    document_ids: list[str]
+
+
+class JobResponse(BaseModel):
+    id: str
+    knowledge_base_id: str
+    document_ids: list[str]
+    status: str
+    created_at: str
+    updated_at: str
+    error: str | None = None
+
+
+class DocumentUploadResponse(BaseModel):
+    document: DocumentResponse
+    job: JobResponse
+
+
+class SearchKBRequest(SearchRequest):
+    kb_id: str = "fastapi"
+
+
+class AskKBRequest(AskRequest):
+    kb_id: str = "fastapi"
