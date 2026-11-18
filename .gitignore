@@ -10,12 +10,21 @@ htmlcov/
 
 # Environment and local data
 .env
+.env.*
+!.env.example
 data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
 data/index/*
 !data/index/.gitkeep
+/data/kbs/
+/data/kbs_backup_before_migration/
+/src/data/kbs_backup/
+/docker-build-error.txt
+/pytest-error.txt
+/*.log
+/diagnostics/
 
 # Local tooling
 .idea/

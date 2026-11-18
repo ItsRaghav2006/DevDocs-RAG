@@ -1,142 +1,122 @@
-# DevDocs RAG
+# DevDocs-RAG
 
-A hybrid search and cited question-answering system for developer documentation.
+DevDocs-RAG is a local documentation search and question-answering application. The React frontend uses a FastAPI backend to manage knowledge bases, index documents, search passages, and generate cited answers through Ollama. Hybrid search combines FAISS vector retrieval and BM25 with reciprocal rank fusion and cross-encoder reranking.
 
-## Current status
+The standard workflow is to create a knowledge base, upload TXT, Markdown, PDF, or DOCX files, and wait for indexing to report **Ready**. Use Search to inspect ranked passages and Chat to ask questions. Citations such as `[S1]` open the matching source card. A separate, read-only FastAPI documentation KB requires the corpus and index described below.
 
-Phase 1 is complete: the repository has a Python 3.11 FastAPI service, a health endpoint, Docker packaging, continuous integration, and an API test. Ingestion, retrieval, generation, and the Streamlit UI will be added only in their respective approved phases.
+## Local quick start with Docker Compose
 
-## Run locally
+Use Docker Desktop with Compose and Linux containers, Ollama, and Node.js 24 with npm. The optional built-in corpus setup also uses Git and Python 3.11 on the host. The examples use Windows PowerShell. Run them from the repository root unless indicated otherwise.
+
+1. Start Ollama on the host. If it is not already running, run `ollama serve` in a separate terminal. Download the default model with `ollama pull qwen2.5:3b`.
+2. Build and start the API.
+   ```powershell
+   docker compose config --quiet
+   docker compose --progress plain build api
+   docker compose up -d --no-build api
+   curl.exe --fail http://localhost:8000/health
+   ```
+3. In another terminal, start the frontend.
+   ```powershell
+   cd ui
+   npm.cmd ci
+   npm.cmd run dev -- --host localhost --port 5173 --strictPort
+   ```
+4. Open `http://localhost:5173`. Create a KB and upload a small document to exercise indexing, Search, and Chat. API documentation is available at `http://localhost:8000/docs`.
+
+The API connects to host Ollama at `http://host.docker.internal:11434` by default. The Compose build uses a CPU-only PyTorch wheel for retrieval. Ollama runs separately and uses the host's resources. The first indexing or search operation may need to download the retrieval models. The health endpoint reports API liveness. Model availability and index readiness are checked when the corresponding operation runs.
+
+The API has no authentication. Docker Compose binds port 8000 to `127.0.0.1` on the host, so use this setup on a trusted local machine. An existing API container must be recreated for a changed port binding to take effect.
+
+## Fresh-checkout data and persistence
+
+User-created KBs can be used immediately. To enable the built-in `fastapi` KB, prepare the official FastAPI documentation from a fresh checkout. Run the corpus acquisition once, since it expects the destination to be absent. The one-off ingestion container mounts a separate writable path for its output. The running API sees the same processed directory through its normal read-only mount.
+
+```powershell
+py -3.11 scripts/acquire_fastapi_docs.py
+docker compose run --rm --no-deps -v "${PWD}/data/raw:/work/raw:ro" -v "${PWD}/data/processed:/work/processed" api python -m src.ingestion.build_index --input-dir /work/raw/fastapi/docs/en/docs --output /work/processed/fastapi_chunks.jsonl
+docker compose run --rm --no-deps api python -m src.retrieval.build_vector_index --input data/processed/fastapi_chunks.jsonl --output-dir data/index --index-name fastapi
+```
+
+Prepare these files before first searching the built-in KB. The acquisition script uses Git sparse checkout. The ingestion CLI defaults to 400 whitespace-counted tokens per chunk with an overlap of 50. Use `--chunk-size` and `--chunk-overlap` to set these values when generating the built-in corpus.
+
+| Location | Contents |
+| --- | --- |
+| `data/raw/fastapi` | Local FastAPI documentation checkout |
+| `data/processed` | Built-in corpus JSONL, mounted read-only at `/app/data/processed` |
+| `data/index` | Built-in FAISS index, metadata JSONL, and manifest, mounted at `/app/data/index` |
+| `data/kbs` | Writable KB registry, uploaded files, processed chunks, indexes, and job records, mounted at `/app/data/kbs` |
+| Compose volume `huggingface_cache` | Model downloads, mounted at `/root/.cache/huggingface` and reused across API recreations |
+
+The data directories and model cache are local artifacts. Keep the mounts and the named volume when recreating the API. Select a writable KB for uploads. PDF ingestion requires extractable text. Run OCR on image-only scans before uploading.
+
+## API examples
+
+`/search` defaults to hybrid retrieval. To request vector-only search, set `mode` to `vector`. The examples use the built-in KB, so its corpus and index must be prepared first.
+
+```powershell
+$search = @{ query = 'How do I declare a dependency?'; mode = 'hybrid'; top_k = 5 } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/knowledge-bases/fastapi/search -ContentType application/json -Body $search
+
+$ask = @{ question = 'How do I declare a dependency?'; top_k = 5 } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/knowledge-bases/fastapi/ask -ContentType application/json -Body $ask
+```
+
+Ask responses include an answer, an `answerable` flag, ordered sources, and timings. Citation numbers refer to that ordered source list. The API can retry once for missing citations and returns an unanswerable response when a usable grounded answer is unavailable.
+
+## Configuration
+
+Copy [`.env.example`](.env.example) to the repository root as `.env` for optional Compose overrides. Compose passes only the variables listed in its service configuration. For a directly launched API, set variables in the shell before starting Uvicorn. The frontend reads its own Vite environment from `ui/`.
+
+### Effective settings
+
+| Variable | Scope and default | Effect |
+| --- | --- | --- |
+| `OLLAMA_BASE_URL` | API and Compose. `http://host.docker.internal:11434` | Ollama address. For a directly launched API with Ollama on the same host, use `http://127.0.0.1:11434`. |
+| `LLM_MODEL` | API and Compose. `qwen2.5:3b` | Ollama model name |
+| `LLM_TIMEOUT_SECONDS` | API and Compose. `120` | Per-attempt limit within the shared 300-second answer budget |
+| `MAX_UPLOAD_SIZE_BYTES` | API and Compose. `10485760` | Maximum upload size per file, 10 MiB by default |
+| `CORS_ALLOWED_ORIGINS` | API and Compose. `http://localhost:5173` | Comma-separated browser origins, including scheme and port |
+| `HF_HOME` | Hugging Face cache location. Compose sets `/root/.cache/huggingface` | Model cache location backed by the Compose volume |
+| `KB_ROOT` | Direct API environment. Repository-level `data/kbs` with the standard checkout | Writable KB data and registry location |
+| `VECTOR_INDEX_DIR` | Direct API environment. `data/index` | Built-in KB FAISS index directory |
+| `PROCESSED_CHUNKS_PATH` | Direct API environment. `data/processed/fastapi_chunks.jsonl` | Built-in KB corpus used by BM25 |
+| `EMBEDDING_MODEL` | Direct API environment. `BAAI/bge-small-en-v1.5` | Expected embedding model during retrieval. It must match index metadata. Writable KB indexing uses the default embedding model. |
+| `RERANK_MODEL` | Direct API environment. `cross-encoder/ms-marco-MiniLM-L-6-v2` | Cross-encoder model used for hybrid search |
+| `TOP_N_CANDIDATES`, `RERANK_CANDIDATES`, `RRF_K` | Direct API environment. `50`, `30`, `60` | Candidates per retriever, fused candidates passed to reranking, and RRF rank constant |
+| `VITE_API_BASE_URL` | Frontend. `http://localhost:8000` | API base URL used for requests and Swagger links. Set it before starting Vite or building the frontend. |
+
+The API settings above marked **Direct API environment** are read from the process environment. The current Compose file does not forward them from the root `.env`.
+
+### Informational metadata
+
+`GET /config` reports the provider from the generation implementation. `LLM_PROVIDER` is not a provider-selection variable. `CHUNK_SIZE`, `CHUNK_OVERLAP`, and `FINAL_TOP_K` affect reported metadata only. Configure built-in corpus chunking through the CLI. Upload indexing uses the default chunking configuration, and requests control result count through `top_k`, which defaults to 5.
+
+## Development checks
+
+For local backend development, use Python 3.11. From the repository root in PowerShell:
 
 ```powershell
 py -3.11 -m venv .venv
-.\\.venv\\Scripts\\Activate.ps1
-python -m pip install --upgrade pip
+.\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
-uvicorn src.api.main:app --reload
-```
-
-In another terminal:
-
-```powershell
-curl http://127.0.0.1:8000/health
-pytest
+python -m pytest -v
 ruff check .
 ```
 
-Expected health response:
-
-```json
-{"status":"healthy"}
-```
-
-## Run with Docker
+To launch the API directly after activating the environment:
 
 ```powershell
-docker build -t devdocs-rag .
-docker run --rm -p 8000:8000 devdocs-rag
+$env:OLLAMA_BASE_URL = 'http://127.0.0.1:11434'
+python -m uvicorn src.api.main:app --reload
 ```
 
-Then open `http://127.0.0.1:8000/health`.
-
-## Phase 2: documentation ingestion
-
-The initial corpus is the English Markdown documentation from the official [FastAPI repository](https://github.com/fastapi/fastapi), specifically `docs/en/docs`. It is acquired through a shallow sparse Git checkout, so the raw corpus stays under `data/raw/fastapi/` and is excluded from Git.
-
-Acquire the source documentation:
+The production Docker image excludes development extras. This alternative installs the declared test extras in a disposable Compose test container and uses an isolated KB root.
 
 ```powershell
-python scripts/acquire_fastapi_docs.py
+docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm --no-deps -e KB_ROOT=/tmp/devdocs-test-kbs api sh -c "python -m pip install '.[dev]' && python -m pytest -v && python -m ruff check ."
 ```
 
-Convert it to JSONL chunks (one record per line):
+From `ui/` in Windows PowerShell, run `npm.cmd run lint` and `npm.cmd run build`. With Edge installed and Vite running at `http://localhost:5173`, run `node tests/documents-loading.e2e.mjs` for the mocked Documents regression. See the [frontend guide](ui/README.md) for setup and routing requirements.
 
-```powershell
-python -m src.ingestion.build_index `
-  --input-dir data/raw/fastapi/docs/en/docs `
-  --output data/processed/fastapi_chunks.jsonl
-```
-
-The defaults are a 400 whitespace-token chunk size and a 50-token overlap. Change them for an experiment without changing code:
-
-```powershell
-python -m src.ingestion.build_index `
-  --input-dir data/raw/fastapi/docs/en/docs `
-  --output data/processed/fastapi_chunks_200.jsonl `
-  --chunk-size 200 `
-  --chunk-overlap 25
-```
-
-Raw source files live in `data/raw/`; generated JSONL lives in `data/processed/`. Each JSONL record contains `chunk_id`, `doc_id`, `source`, `heading_path`, `text`, and `token_count`. The tokenizer is intentionally a deterministic whitespace approximation at this phase; model-token counts will be introduced only when the embedding model is added.
-
-## Phase 3: vector search
-
-Vector search uses `BAAI/bge-small-en-v1.5` with Sentence Transformers, NumPy, and CPU-only FAISS. Document chunks are embedded as-is; user queries receive BGE's retrieval instruction prefix before embedding. All vectors are L2-normalized, allowing FAISS `IndexFlatIP` to perform exact cosine-similarity search.
-
-Install the dependencies, then build the index from the Phase 2 JSONL output:
-
-```powershell
-python -m pip install -e ".[dev]"
-python -m src.retrieval.build_vector_index `
-  --input data/processed/fastapi_chunks.jsonl `
-  --output-dir data/index `
-  --batch-size 32
-```
-
-This writes three generated, Git-ignored files: `fastapi.faiss`, `fastapi.metadata.jsonl`, and `fastapi.manifest.json`. The manifest records the embedding-model identity, vector count, dimension, and a metadata checksum. The API refuses to serve an absent or incompatible artifact set.
-
-Start the API and run a vector-only search:
-
-```powershell
-uvicorn src.api.main:app --reload
-curl -X POST http://127.0.0.1:8000/search `
-  -H "Content-Type: application/json" `
-  -d '{"query":"How do I add a dependency before every request?","top_k":5}'
-```
-
-`/search` is intentionally vector-only in Phase 3. BM25, fusion, re-ranking, and answer generation are deferred to later approved phases.
-
-## Phase plan
-
-1. Setup - complete
-2. Ingestion
-3. Vector search
-4. Hybrid retrieval and re-ranking
-5. Grounded generation
-6. Streamlit UI
-7. Evaluation
-8. Hardening
-
-## Phase 5: local grounded answers with Ollama
-
-Install Ollama for Windows from [ollama.com](https://ollama.com), then download and start the local model:
-
-```powershell
-ollama pull qwen2.5:3b
-ollama serve
-```
-
-Local inference is free, but uses your computer's CPU, memory, and optionally GPU. Docker reaches Windows Ollama through `host.docker.internal`, never `localhost`. Configure:
-
-```text
-OLLAMA_BASE_URL=http://host.docker.internal:11434
-LLM_MODEL=qwen2.5:3b
-LLM_TIMEOUT_SECONDS=120
-```
-
-Ask a grounded question after building the retrieval indexes:
-
-```powershell
-curl -X POST http://127.0.0.1:8000/ask `
-  -H "Content-Type: application/json" `
-  -d '{"question":"How do I use FastAPI dependencies?","top_k":5}'
-```
-
-The response contains `answer`, `answerable`, numbered-citation sources, and stage timings. Answers without valid citations are replaced with a refusal.
-
-Run checks in Docker:
-
-```powershell
-docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm api sh -c "python -m pip install --no-cache-dir '.[dev]' && ruff check ."
-docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm api sh -c "python -m pip install --no-cache-dir '.[dev]' && pytest -v"
-```
+The current GitHub Actions workflow runs Python lint, pytest with coverage, and a Docker build in one job. A separate Node.js 24 job runs `npm ci`, `npm run lint`, and `npm run build` from `ui/`. The Edge Documents regression is a local check and does not run in CI.

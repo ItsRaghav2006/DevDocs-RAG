@@ -1,36 +1,33 @@
-# DevDocs RAG: Hybrid Search and Cited Q&A System
+# DevDocs-RAG architecture
 
-This repository implements the project specification supplied by the project owner. The canonical source is the accompanying PDF specification.
+DevDocs-RAG is a local retrieval-augmented search and question-answering application for developer documentation. The [README](README.md) describes the supported setup.
 
-## Stack
+## Components
 
-- Python 3.11
-- FastAPI and Uvicorn
-- Sentence Transformers, FAISS, BM25, Reciprocal Rank Fusion, and a Cross-Encoder
-- A pluggable LLM provider for grounded cited answers
-- Streamlit, pytest, Docker, and GitHub Actions
+| Component | Implementation |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, and React Router. Dashboard, Knowledge Bases, Documents, Search, Chat, and Settings. |
+| API | Python 3.11, FastAPI, and Uvicorn. Global and KB-scoped retrieval, KB management, document uploads, indexing status, and grounded answers. |
+| Ingestion | TXT, Markdown, PDF with extractable text, and DOCX. Uploaded documents are chunked and indexed through an in-process job queue. |
+| Retrieval | BGE embeddings, FAISS cosine-similarity search using normalized vectors, and BM25. Hybrid retrieval combines rankings with reciprocal rank fusion and scores candidates with a MiniLM cross-encoder. |
+| Generation | Ollama using `qwen2.5:3b` by default. Answers use retrieved passages, and source markers such as `[S1]` refer to entries in the returned source list. |
+| Deployment | Local Docker Compose API with CPU-only PyTorch and a persisted Hugging Face cache. The frontend is served separately. |
 
-## System goal
+## Data flow
 
-Index developer documentation, retrieve relevant passages through vector, keyword, and hybrid search, optionally re-rank candidates, and produce concise answers grounded in retrieved passages with numbered citations. The system must decline to answer when the evidence does not support an answer.
+1. A user creates a writable KB and uploads documents. The backend stores the upload, record, and indexing job in that KB's directory. The built-in FastAPI KB uses a separately prepared corpus and index and is read-only.
+2. The indexer extracts text, chunks it, embeds it, and writes the per-KB FAISS index and passage metadata. The processed corpus also provides the text for BM25. Jobs expose queued, processing, ready, or failed status.
+3. Search ranks passages in the selected KB by default with hybrid retrieval. The API also supports explicit vector-only search. Search responses expose ranked passages, scores, and timings.
+4. Chat sends the selected KB and question to the API. The API retrieves passages, calls Ollama, checks citation markers, and can retry once for missing citations. An unanswerable response is returned when a usable grounded answer is unavailable. Chat opens the corresponding source card for a citation.
 
-## Required data flow
+## Storage and runtime
 
-Offline ingestion parses Markdown, chunks it while retaining metadata, produces embeddings and a FAISS index, and builds a BM25 index using the same chunk identifiers. The online API retrieves candidates, fuses hybrid results with RRF (initial k=60), optionally cross-encoder re-ranks them, and later supplies passages to the answer generator.
+The Compose service uses bind mounts for the built-in corpus and index plus writable KB data. The named `huggingface_cache` volume holds the embedding and reranking downloads. Keep these mounts when recreating the API. Startup recovery requeues eligible queued jobs, marks interrupted processing as failed, and can restore an available valid index.
 
-## API configuration endpoint
+This deployment is intended for one API process on a trusted local machine. The API has no authentication. It uses local files and an in-process queue rather than a shared database or distributed worker.
 
-`GET /config` returns the active, non-secret retrieval configuration used for experiments. It may expose model names and numeric retrieval settings, but must never expose API keys, passwords, database URLs, or other credentials.
+## Configuration and verification
 
-## Build phases
+`GET /health` reports process liveness. `GET /config` exposes non-secret retrieval settings, informational defaults, and the provider identifier taken from the generation implementation. The [configuration reference](README.md#configuration) explains which values control execution.
 
-1. Setup: repository, Python environment, FastAPI health endpoint, Docker, deployment.
-2. Ingestion: corpus acquisition, Markdown parser, chunker, and tests.
-3. Vector search: embeddings, FAISS, vector-mode `/search`.
-4. Hybrid retrieval: BM25, RRF, cross-encoder, retrieval modes.
-5. Generation: grounded prompt, pluggable LLM client, cited `/ask`.
-6. UI: Streamlit answer, sources, and timing display.
-7. Evaluation: fixed question set and Recall@k, MRR, NDCG experiments.
-8. Hardening: CI, load testing, caching, final documentation, and architecture image.
-
-Only one phase may be implemented at a time with explicit approval before beginning the next phase.
+Backend verification uses pytest and Ruff. Frontend verification uses ESLint, the TypeScript/Vite production build, and a standalone mocked Edge regression for Documents. The current CI workflow runs Python checks and a Docker build, plus a separate Node.js 24 job for frontend lint and build. The Edge regression does not run in CI.

@@ -2,11 +2,20 @@ services:
   api:
     build: .
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
+      HF_HOME: /root/.cache/huggingface
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
       LLM_MODEL: ${LLM_MODEL:-qwen2.5:3b}
       LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-120}
+      MAX_UPLOAD_SIZE_BYTES: ${MAX_UPLOAD_SIZE_BYTES:-10485760}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+
     volumes:
       - ./data/processed:/app/data/processed:ro
       - ./data/index:/app/data/index
+      - ./data/kbs:/app/data/kbs
+      - huggingface_cache:/root/.cache/huggingface
+
+volumes:
+  huggingface_cache:
