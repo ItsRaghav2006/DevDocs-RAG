@@ -277,11 +277,11 @@ export default function Chat() {
   )
 
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-5xl flex-1 flex-col">
-      <div className="mb-4 flex flex-col gap-4 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-5xl flex-1 flex-col">
+      <div className="mb-4 flex flex-col gap-4 sm:mb-6 sm:flex-row sm:items-end sm:justify-between [@media(max-height:540px)]:mb-2 [@media(max-height:540px)]:flex-row [@media(max-height:540px)]:items-center [@media(max-height:540px)]:gap-2">
         <div>
           <h1 className="text-2xl font-semibold text-white">AI Chat</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-1 text-sm text-slate-400 [@media(max-height:540px)]:hidden">
             Ask questions about your documentation.
           </p>
         </div>
@@ -289,17 +289,17 @@ export default function Chat() {
           type="button"
           onClick={startNewConversation}
           disabled={submitting || messages.length === 0}
-          className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-[var(--border)] px-3 py-2 text-sm text-slate-300 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-[var(--border)] px-3 py-2 text-sm text-slate-300 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto [@media(max-height:540px)]:shrink-0"
         >
           <MessageSquarePlus size={16} />
           New conversation
         </button>
       </div>
 
-      <div className="mb-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+      <div className="mb-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 [@media(max-height:540px)]:mb-2 [@media(max-height:540px)]:p-2">
         <label
           htmlFor="chat-knowledge-base"
-          className="mb-2 block text-sm font-medium text-slate-300"
+          className="mb-2 block text-sm font-medium text-slate-300 [@media(max-height:540px)]:sr-only"
         >
           Knowledge base
         </label>
@@ -387,87 +387,94 @@ export default function Chat() {
 
       <section
         aria-label="Conversation"
-        className="flex min-h-[18rem] flex-1 flex-col rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6"
+        className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6"
       >
-        {messages.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-400">
-              <Bot size={32} />
-            </div>
-            <h2 className="mt-5 text-lg font-semibold text-white">
-              How can I help you today?
-            </h2>
-            <p className="mt-2 max-w-md text-sm leading-6 text-slate-400">
-              Answers are grounded in the selected knowledge base. This
-              conversation is held only in this page and is not saved by the
-              backend.
-            </p>
-            <div className="mt-7 grid w-full max-w-xl gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() =>
-                  setQuestion('How do I get started with the documentation?')
-                }
-                className="rounded-lg border border-[var(--border)] p-4 text-left transition hover:bg-white/[0.03]"
-              >
-                <BookOpen size={18} className="text-blue-400" />
-                <p className="mt-3 text-sm font-medium text-slate-200">
-                  Explain a concept
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Ask for an explanation from your documentation.
-                </p>
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setQuestion('What are the key points in this documentation?')
-                }
-                className="rounded-lg border border-[var(--border)] p-4 text-left transition hover:bg-white/[0.03]"
-              >
-                <Sparkles size={18} className="text-blue-400" />
-                <p className="mt-3 text-sm font-medium text-slate-200">
-                  Find an answer
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Explore an answer with source citations.
-                </p>
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            {messages.map((message) =>
-              message.role === 'user' ? (
-                <div
-                  key={message.id}
-                  className="flex min-w-0 items-start justify-end gap-3"
-                >
-                  <div className="max-w-[90%] rounded-2xl rounded-tr-sm bg-blue-600/20 px-4 py-3 text-sm leading-6 text-slate-100 sm:max-w-[80%]">
-                    <p className="whitespace-pre-wrap break-words">
-                      {message.content}
-                    </p>
-                  </div>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-slate-400">
-                    <User size={18} />
-                  </div>
-                </div>
-              ) : (
-                <AssistantResponse key={message.id} message={message} />
-              ),
-            )}
-            {submitting && (
-              <div role="status" className="flex items-center gap-3 text-sm text-slate-400">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500/10 text-blue-400">
-                  <Bot size={19} />
-                </div>
-                <Loader2 size={16} className="animate-spin text-blue-400" />
-                Generating a grounded answer…
+        <div
+          role="region"
+          aria-label="Messages"
+          tabIndex={0}
+          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pr-1 focus-visible:outline-2 focus-visible:outline-blue-400"
+        >
+          {messages.length === 0 ? (
+            <div className="flex min-h-full flex-col items-center justify-center py-8 text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-400">
+                <Bot size={32} />
               </div>
-            )}
-            <div ref={endOfMessagesRef} />
-          </div>
-        )}
+              <h2 className="mt-5 text-lg font-semibold text-white">
+                How can I help you today?
+              </h2>
+              <p className="mt-2 max-w-md text-sm leading-6 text-slate-400">
+                Answers are grounded in the selected knowledge base. This
+                conversation is held only in this page and is not saved by the
+                backend.
+              </p>
+              <div className="mt-7 grid w-full max-w-xl gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setQuestion('How do I get started with the documentation?')
+                  }
+                  className="rounded-lg border border-[var(--border)] p-4 text-left transition hover:bg-white/[0.03]"
+                >
+                  <BookOpen size={18} className="text-blue-400" />
+                  <p className="mt-3 text-sm font-medium text-slate-200">
+                    Explain a concept
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Ask for an explanation from your documentation.
+                  </p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setQuestion('What are the key points in this documentation?')
+                  }
+                  className="rounded-lg border border-[var(--border)] p-4 text-left transition hover:bg-white/[0.03]"
+                >
+                  <Sparkles size={18} className="text-blue-400" />
+                  <p className="mt-3 text-sm font-medium text-slate-200">
+                    Find an answer
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Explore an answer with source citations.
+                  </p>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-6 pb-4">
+              {messages.map((message) =>
+                message.role === 'user' ? (
+                  <div
+                    key={message.id}
+                    className="flex min-w-0 items-start justify-end gap-3"
+                  >
+                    <div className="max-w-[90%] rounded-2xl rounded-tr-sm bg-blue-600/20 px-4 py-3 text-sm leading-6 text-slate-100 sm:max-w-[80%]">
+                      <p className="whitespace-pre-wrap break-words">
+                        {message.content}
+                      </p>
+                    </div>
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-slate-400">
+                      <User size={18} />
+                    </div>
+                  </div>
+                ) : (
+                  <AssistantResponse key={message.id} message={message} />
+                ),
+              )}
+              {submitting && (
+                <div role="status" className="flex items-center gap-3 text-sm text-slate-400">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500/10 text-blue-400">
+                    <Bot size={19} />
+                  </div>
+                  <Loader2 size={16} className="animate-spin text-blue-400" />
+                  Generating a grounded answer…
+                </div>
+              )}
+              <div ref={endOfMessagesRef} />
+            </div>
+          )}
+        </div>
       </section>
 
       {submitError && (
