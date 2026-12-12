@@ -94,6 +94,10 @@ The API settings above marked **Direct API environment** are read from the proce
 
 ## Development checks
 
+The [offline evaluation contracts](docs/evaluation.md) describe the versioned
+research schemas and deterministic retrieval metrics. The included synthetic
+fixture verifies metric calculations; it is not a published benchmark.
+
 For local backend development, use Python 3.11. From the repository root in PowerShell:
 
 ```powershell

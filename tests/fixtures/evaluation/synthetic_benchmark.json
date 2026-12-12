@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "synthetic-devdocs",
+  "dataset_version": "0.1",
+  "documentation_version": "docs-v1",
+  "source_revision": "fixture-revision",
+  "queries": [
+    {
+      "query_id": "q-dependencies",
+      "category": "how-to",
+      "split": "dev",
+      "question": "How are dependencies declared?",
+      "answerable": true,
+      "reference_answers": ["Declare a callable dependency."],
+      "relevant_document_ids": ["doc-a", "doc-b"],
+      "evidence_spans": [
+        {
+          "span_id": "span-a1",
+          "document_id": "doc-a",
+          "start_char": 0,
+          "end_char": 28,
+          "heading_path": ["Dependencies"],
+          "quoted_text": "Declare a callable dependency."
+        },
+        {
+          "span_id": "span-a2",
+          "document_id": "doc-a",
+          "start_char": 29,
+          "end_char": 55,
+          "heading_path": ["Dependencies"]
+        },
+        {
+          "span_id": "span-b1",
+          "document_id": "doc-b",
+          "required": false,
+          "page_number": 2
+        }
+      ],
+      "relevance_judgments": [
+        {"document_id": "doc-a", "grade": 3},
+        {"document_id": "doc-b", "grade": 1},
+        {"document_id": "doc-c", "grade": 0}
+      ],
+      "expected_code_behavior": "A dependency callable is invoked for a request.",
+      "test_case_refs": ["tests/dependencies.py::test_callable"]
+    },
+    {
+      "query_id": "q-missing",
+      "category": "unanswerable",
+      "split": "test",
+      "question": "What is the undocumented setting?",
+      "answerable": false,
+      "scenarios": ["missing_evidence"],
+      "relevance_judgments": [{"document_id": "doc-c", "grade": 0}]
+    }
+  ]
+}
