@@ -4,6 +4,8 @@ Research corpus acquisition and provenance for offline evaluation are documented
 [docs/research-corpus.md](docs/research-corpus.md).
 The provisional pilot benchmark and its annotation method are documented in
 [docs/pilot-benchmark.md](docs/pilot-benchmark.md).
+Offline retrieval runner commands and experiment methodology are documented in
+[docs/offline-retrieval-evaluation.md](docs/offline-retrieval-evaluation.md).
 
 DevDocs-RAG is a local documentation search and question-answering application. The React frontend uses a FastAPI backend to manage knowledge bases, index documents, search passages, and generate cited answers through Ollama. Hybrid search combines FAISS vector retrieval and BM25 with reciprocal rank fusion and cross-encoder reranking.
 

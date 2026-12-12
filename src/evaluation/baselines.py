@@ -1,0 +1,107 @@
+"""CPU-only adapters around the production retrieval components."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from time import perf_counter
+
+from src.evaluation.research_index import canonical_bytes
+
+BASELINES = ("bm25", "dense", "hybrid", "reranked")
+
+
+class RetrievalBaseline:
+    def __init__(
+        self, chunks: list[dict], directory: Path, strategy: str,
+        candidate_limit: int = 50, rerank_limit: int = 30, rrf_k: int = 60,
+        batch_size: int = 32, embedding_revision: str | None = None,
+        reranker_revision: str | None = None, seed: int = 0, threads: int = 1,
+    ) -> None:
+        from src.retrieval.bm25_search import BM25Searcher
+
+        self.strategy = strategy
+        self.candidate_limit = candidate_limit
+        self.rerank_limit = rerank_limit
+        self.rrf_k = rrf_k
+        self.vector = None
+        self.bm25 = BM25Searcher(chunks) if strategy != "dense" else None
+        self.reranker = None
+        self.models: dict = {}
+        if self.bm25 is not None:
+            self.models["bm25"] = {
+                "identity": "rank_bm25.BM25Okapi",
+                "tokenizer": "production lowercase Unicode word regex",
+                "k1": self.bm25.index.k1, "b": self.bm25.index.b,
+                "epsilon": self.bm25.index.epsilon,
+            }
+        if strategy not in BASELINES:
+            raise ValueError("unknown baseline")
+        (directory / "chunks.json").write_bytes(canonical_bytes(chunks))
+        if strategy != "bm25":
+            import faiss
+            import numpy as np
+            import torch
+            from sentence_transformers import CrossEncoder, SentenceTransformer
+
+            from src.retrieval.embeddings import DEFAULT_EMBEDDING_MODEL, EmbeddingService
+            from src.retrieval.reranker import DEFAULT_RERANK_MODEL, CrossEncoderReranker
+            from src.retrieval.search import VectorSearcher
+            from src.retrieval.vector_store import VectorStore
+
+            np.random.seed(seed)
+            torch.manual_seed(seed)
+            torch.set_num_threads(threads)
+            faiss.omp_set_num_threads(threads)
+            model = SentenceTransformer(
+                DEFAULT_EMBEDDING_MODEL, device="cpu", revision=embedding_revision,
+                local_files_only=True,
+            )
+            embedder = EmbeddingService(model=model)
+            vectors = embedder.embed_documents([chunk["text"] for chunk in chunks], batch_size)
+            store = VectorStore(vectors.shape[1], embedder.model_name)
+            store.add(vectors, chunks)
+            store.save(directory, name="research")
+            self.vector = VectorSearcher(embedder, store)
+            self.models["embedding"] = {
+                "identity": DEFAULT_EMBEDDING_MODEL, "requested_revision": embedding_revision,
+                "resolved_revision": getattr(model[0].auto_model.config, "_commit_hash", None),
+                "device": "cpu",
+            }
+            if strategy == "reranked":
+                model = CrossEncoder(
+                    DEFAULT_RERANK_MODEL, device="cpu", revision=reranker_revision,
+                    local_files_only=True,
+                )
+                self.reranker = CrossEncoderReranker(model=model)
+                self.models["reranker"] = {
+                    "identity": DEFAULT_RERANK_MODEL, "requested_revision": reranker_revision,
+                    "resolved_revision": getattr(model.model.config, "_commit_hash", None),
+                    "device": "cpu",
+                }
+
+    def search(self, query: str) -> tuple[list[dict], dict[str, float]]:
+        from src.retrieval.fusion import reciprocal_rank_fusion
+        from src.retrieval.hybrid_search import HybridSearcher
+
+        if self.strategy == "reranked":
+            response = HybridSearcher(
+                self.vector, self.bm25, self.reranker,
+                self.candidate_limit, self.rerank_limit, self.rrf_k,
+            ).search(query, top_k=self.rerank_limit)
+            return response.results, response.timings_ms
+        rankings = []
+        timings = {}
+        for name, searcher in (("vector", self.vector), ("bm25", self.bm25)):
+            if searcher is None:
+                continue
+            started = perf_counter()
+            results = searcher.search(query, self.candidate_limit)
+            rankings.append(HybridSearcher._metadata(results))
+            timings[name] = (perf_counter() - started) * 1000
+        if len(rankings) == 2:
+            started = perf_counter()
+            results = reciprocal_rank_fusion(rankings, self.rrf_k)[:self.rerank_limit]
+            timings["fusion"] = (perf_counter() - started) * 1000
+        else:
+            results = rankings[0]
+        return results, timings
