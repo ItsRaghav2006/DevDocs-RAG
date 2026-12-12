@@ -21,6 +21,9 @@ class EvidenceSpan(EvaluationModel):
     document_id: str = Field(min_length=1)
     start_char: int | None = Field(default=None, ge=0)
     end_char: int | None = Field(default=None, gt=0)
+    start_line: int | None = Field(default=None, ge=1)
+    end_line: int | None = Field(default=None, ge=1)
+    source_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     page_number: int | None = Field(default=None, ge=1)
     heading_path: list[str] = Field(default_factory=list)
     quoted_text: str | None = None
@@ -32,10 +35,17 @@ class EvidenceSpan(EvaluationModel):
             raise ValueError("start_char and end_char must be supplied together")
         if self.start_char is not None and self.end_char <= self.start_char:
             raise ValueError("end_char must be greater than start_char")
+        if (self.start_line is None) != (self.end_line is None):
+            raise ValueError("start_line and end_line must be supplied together")
+        if self.start_line is not None and self.end_line < self.start_line:
+            raise ValueError("end_line must be greater than or equal to start_line")
+        if self.source_sha256 is not None and self.start_line is None:
+            raise ValueError("source_sha256 requires source lines")
         if self.quoted_text is not None and not self.quoted_text.strip():
             raise ValueError("quoted_text must not be blank")
         if not (
             self.start_char is not None
+            or self.start_line is not None
             or self.page_number is not None
             or self.heading_path
             or self.quoted_text
@@ -54,6 +64,7 @@ class RelevanceJudgment(EvaluationModel):
 class BenchmarkQuery(EvaluationModel):
     query_id: str = Field(min_length=1, pattern=r"^[a-zA-Z0-9][a-zA-Z0-9._-]*$")
     category: str = Field(min_length=1)
+    topic_group: str | None = None
     split: Literal["dev", "test"]
     question: str = Field(min_length=1)
     answerable: bool
@@ -94,6 +105,7 @@ class BenchmarkDataset(EvaluationModel):
     dataset_version: str = Field(min_length=1)
     documentation_version: str = Field(min_length=1)
     source_revision: str = Field(min_length=1)
+    annotation_status: Literal["provisional", "human_reviewed"] | None = None
     queries: list[BenchmarkQuery] = Field(min_length=1)
 
     @model_validator(mode="after")

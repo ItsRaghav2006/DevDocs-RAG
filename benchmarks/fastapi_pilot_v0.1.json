@@ -1,0 +1,3329 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "fastapi-pilot",
+  "dataset_version": "0.2.1",
+  "documentation_version": "0.128.0",
+  "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+  "annotation_status": "provisional",
+  "queries": [
+    {
+      "query_id": "fp001",
+      "category": "factual",
+      "topic_group": "path-basics",
+      "split": "dev",
+      "question": "For https://example.com/items/foo, what is the route path?",
+      "answerable": true,
+      "reference_answers": [
+        "The path is the portion from the first slash after the host, such as /items/foo."
+      ],
+      "relevant_document_ids": [
+        "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "f46bf0842e9c08f4b191bb0624e6da712e8d368e4c7a43e4cc86850bd94c43f9",
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 210,
+          "end_line": 222,
+          "source_sha256": "cf1df493d7562a4bc57c0b9964efe43549917275adb24e88c2e2e0cae81e284b",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 3
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp002",
+      "category": "factual",
+      "topic_group": "path-basics",
+      "split": "dev",
+      "question": "How does the value captured in a path placeholder reach the handler?",
+      "answerable": true,
+      "reference_answers": [
+        "FastAPI passes the captured path value to the matching function argument."
+      ],
+      "relevant_document_ids": [
+        "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+        "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+        "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "28ab00d1ca7495282db7347d19fe849f2fe1cec6dbada98913d592f8eef87963",
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 7,
+          "end_line": 7,
+          "source_sha256": "04997f8e696b5f3b3ee6f26c156dbac808bb860ee5b848ce377453c471884e7f",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 3
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 3
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 1
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp003",
+      "category": "api_usage",
+      "topic_group": "path-basics",
+      "split": "dev",
+      "question": "How can a path placeholder be declared as an integer?",
+      "answerable": true,
+      "reference_answers": [
+        "Give its function parameter an int type annotation."
+      ],
+      "relevant_document_ids": [
+        "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "1e8a7d23b9e03dea70d8d29375a3f9ee196a1452f30f0de59fd83d93c14dbbb8",
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 17,
+          "end_line": 17,
+          "source_sha256": "749f6580e12ea8bda232b6d06a223ba99a75cf84829ed5e15cae23d207e272cd",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "fd577202456940c9d914c89032a92e84156c890e4393d247f20bdd9c46eaf183",
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 21,
+          "end_line": 21,
+          "source_sha256": "1534a4088bbcc75d6bf80037d75cf4ccb9a234be3ffeaf7cebeaf624c2f3034f",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 3
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp004",
+      "category": "code_understanding",
+      "topic_group": "path-basics",
+      "split": "dev",
+      "question": "For an int item_id route, what JSON value is shown for a request to /items/3?",
+      "answerable": true,
+      "reference_answers": [
+        "The response contains numeric 3 for item_id, not the string \"3\"."
+      ],
+      "relevant_document_ids": [
+        "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "d1b19dd63ad10bb5e69fc5133a409d5a6bca45f9164892702e5021b8278f6edd",
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 34,
+          "end_line": 34,
+          "source_sha256": "1ba974b8dbbaf9cc701cd10d3d5a3ed37c6184708b5e23f74264c9843930ac3b",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "1bdb659e3f879ea40a9b8f5cd7e346714cdd7dee99df79df36768378a7b4f782",
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 39,
+          "end_line": 39,
+          "source_sha256": "bc52494ce1292872d9afcdce430060bd3b9193f92608f83bc42caf86aa322c96",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 3
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": "The response contains numeric 3 for item_id, not the string \"3\".",
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp005",
+      "category": "troubleshooting",
+      "topic_group": "path-basics",
+      "split": "dev",
+      "question": "Why would /items/foo fail for an endpoint that annotates item_id as int?",
+      "answerable": true,
+      "reference_answers": [
+        "FastAPI cannot parse foo as an integer and reports a path-parameter validation error."
+      ],
+      "relevant_document_ids": [
+        "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "cb388715323ebd580b36e621079a5cd15e60b1d009bc8e3265b11c0234c5f49d",
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 47,
+          "end_line": 65,
+          "source_sha256": "768bbdafbcbeeba4b0ad1457daf07c79f40d63bd55253e56b92759ba52ac1836",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 3
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp006",
+      "category": "factual",
+      "topic_group": "query-basics",
+      "split": "dev",
+      "question": "Where are query parameters located in a URL and what separates them?",
+      "answerable": true,
+      "reference_answers": [
+        "They follow the question mark and are separated by ampersands."
+      ],
+      "relevant_document_ids": [
+        "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "87ebed2255c16db657ae2c8dd1c8a4cae94bd6e279c12ab52b55cc7957dd91ea",
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 7,
+          "end_line": 7,
+          "source_sha256": "5612d7587cab8e64181faf6c39e3dfed9e9582cc04274199a1548486dee34273",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 3
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp007",
+      "category": "api_usage",
+      "topic_group": "query-basics",
+      "split": "dev",
+      "question": "In the Query Parameters page's pagination example, what values do skip and limit take when the URL omits both?",
+      "answerable": true,
+      "reference_answers": [
+        "The example uses skip=0 and limit=10."
+      ],
+      "relevant_document_ids": [
+        "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "569cf1eaf230d448294412659aeddfdfc318fa610360c95c5e88f7c5f5a1f2b0",
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 35,
+          "end_line": 35,
+          "source_sha256": "99a5def14890cb9c3486789cbdf413ebb10c08ab2d956300681025d26eabbbd6",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 3
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp008",
+      "category": "api_usage",
+      "topic_group": "query-basics",
+      "split": "dev",
+      "question": "How is a query parameter made mandatory?",
+      "answerable": true,
+      "reference_answers": [
+        "Declare it without a default value."
+      ],
+      "relevant_document_ids": [
+        "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "ffeba2edfee550c3cf4fb1c69838d29c3d76f3f74327256d81538421ccb22422",
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 129,
+          "end_line": 129,
+          "source_sha256": "8bfe4c8abbfb25f4827d9de9203a42edac6d634d30a7e288e05aaab77dc24580",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 3
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp009",
+      "category": "code_understanding",
+      "topic_group": "query-basics",
+      "split": "dev",
+      "question": "For the sample items URL with skip=20 and no limit, what does the handler receive?",
+      "answerable": true,
+      "reference_answers": [
+        "It receives skip=20 and the default limit=10."
+      ],
+      "relevant_document_ids": [
+        "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "6fedd319b1b88c170e360dd857b57a13f70485ed0a8e6b180c0b9c9bdbafa279",
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 57,
+          "end_line": 57,
+          "source_sha256": "023a498c10edb34cc878e193a9fed7a0b1b02e33c9d55c359e433d8f6f0bb4dc",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "305b63cad412ab3082eaa6910f3d0cc79d6d0a4c4bd40001b0ec1e3bed940b15",
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 58,
+          "end_line": 58,
+          "source_sha256": "8d211b8fbc716814e7c298a6b14c3840834771d42ee73e74752e627987d2e0a5",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 3
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": "It receives skip=20 and the default limit=10.",
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp010",
+      "category": "troubleshooting",
+      "topic_group": "query-basics",
+      "split": "dev",
+      "question": "Why does the sample items endpoint reject a URL that omits needy?",
+      "answerable": true,
+      "reference_answers": [
+        "needy is declared as a required string query parameter, so its absence causes a missing-field error."
+      ],
+      "relevant_document_ids": [
+        "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "56990a11af4684addc0ca4a4b2935d93800d728d460d68f041b1bfd479e2dfde",
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 133,
+          "end_line": 133,
+          "source_sha256": "9127039f00e7a73bed44a07400c4c223186d314892bc2057389ffe4a03593e31",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "ba947e8f9d539a8867d85d3b320c13fbff14cc09919ddcecb3a0a44962d548ba",
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 141,
+          "end_line": 157,
+          "source_sha256": "6890e97dc19fc68e4144d93213f3da9e18433736f421264510ff9f725fe9d572",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 3
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp011",
+      "category": "factual",
+      "topic_group": "request-body",
+      "split": "dev",
+      "question": "What mechanism does the tutorial use to declare a structured request body?",
+      "answerable": true,
+      "reference_answers": [
+        "It uses a Pydantic model as a path-operation parameter."
+      ],
+      "relevant_document_ids": [
+        "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "a3bb93179f2193be8f4c84983a35b38cd02bfc9c6db6f82ba3ea9481d743faa4",
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 9,
+          "end_line": 9,
+          "source_sha256": "cb7433fe855099e2db1fbc8388065750ace0133fa8f86778443fff7dc7ea21e0",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "f2cdef58b161253ad1e9dfab813106e68adea752aacc29956723f58347ec706c",
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 58,
+          "end_line": 64,
+          "source_sha256": "04cd041e253494993348053050ab4bc5afe0357871e814d063c8a9bd614bd2f3",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 3
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp012",
+      "category": "api_usage",
+      "topic_group": "request-body",
+      "split": "dev",
+      "question": "Which HTTP methods does the request-body guide suggest for sending data?",
+      "answerable": true,
+      "reference_answers": [
+        "It suggests POST, PUT, DELETE, or PATCH; GET bodies are discouraged."
+      ],
+      "relevant_document_ids": [
+        "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "3a95d04b3db61f56c511f6ef0b65a34a2f4d069b56112e4d8305922265b18a10",
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 13,
+          "end_line": 17,
+          "source_sha256": "c0f22dec99e8fa0e0fec9276da73592d1b65aa3bf622d78bce4c79ff6594e178",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 3
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp013",
+      "category": "api_usage",
+      "topic_group": "request-body",
+      "split": "dev",
+      "question": "How is a Pydantic item model added to a path-operation signature as input?",
+      "answerable": true,
+      "reference_answers": [
+        "Declare a function parameter whose type is the Pydantic model."
+      ],
+      "relevant_document_ids": [
+        "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "f2cdef58b161253ad1e9dfab813106e68adea752aacc29956723f58347ec706c",
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 58,
+          "end_line": 64,
+          "source_sha256": "04cd041e253494993348053050ab4bc5afe0357871e814d063c8a9bd614bd2f3",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 3
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp014",
+      "category": "code_understanding",
+      "topic_group": "request-body",
+      "split": "dev",
+      "question": "Would the tutorial's JSON with name and price but no description or tax be valid?",
+      "answerable": true,
+      "reference_answers": [
+        "Yes. The example treats description and tax as optional because they have defaults."
+      ],
+      "relevant_document_ids": [
+        "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "ea02547e317e285bd680c2f49acdbdd0113c1b40ca636a23f0512fb90eab73c8",
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 49,
+          "end_line": 56,
+          "source_sha256": "486c5915abccf779bd82943e4552322764860554c56b2ab8f762a1f551f81f5d",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 3
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": "Yes. The example treats description and tax as optional because they have defaults.",
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp015",
+      "category": "troubleshooting",
+      "topic_group": "request-body",
+      "split": "dev",
+      "question": "What does FastAPI do when JSON body data fails its declared model validation?",
+      "answerable": true,
+      "reference_answers": [
+        "It returns an error indicating which input was invalid."
+      ],
+      "relevant_document_ids": [
+        "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+        "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "c132031ccdfca08c396a99145df7604e9890db05000f092f00dcbf09b6ba442f",
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 73,
+          "end_line": 73,
+          "source_sha256": "d9ba402fa9d6e4d01f249005dbf90c0dba072a51451013120e4cef24bafe7177",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 3
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 3
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp016",
+      "category": "factual",
+      "topic_group": "response-basics",
+      "split": "dev",
+      "question": "What does a declared response return type do to outgoing data?",
+      "answerable": true,
+      "reference_answers": [
+        "FastAPI validates the output and filters it to the declared response shape."
+      ],
+      "relevant_document_ids": [
+        "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "d0d7298550b36a61807a1d716c9061342a030d4f55447f90dc33a4e5cdf40c13",
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 11,
+          "end_line": 11,
+          "source_sha256": "d1909c6c5518f9353ad8dfbabedde11d5ffd1df75c1238c2ffda7e2512782c0b",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "e3749c0399fe84cea7359ae1198b572ea8c6c35f1dd443e57419655ab9600dea",
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 19,
+          "end_line": 19,
+          "source_sha256": "74f72aeb1fc4069a4ddc30648f14b2eb0db43a817bfc1043f4555e1da395fc6f",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 3
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp017",
+      "category": "factual",
+      "topic_group": "response-basics",
+      "split": "dev",
+      "question": "Why can response filtering matter for confidentiality?",
+      "answerable": true,
+      "reference_answers": [
+        "It removes output fields that are not declared, which can prevent extra sensitive fields from being returned."
+      ],
+      "relevant_document_ids": [
+        "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "e3749c0399fe84cea7359ae1198b572ea8c6c35f1dd443e57419655ab9600dea",
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 19,
+          "end_line": 19,
+          "source_sha256": "74f72aeb1fc4069a4ddc30648f14b2eb0db43a817bfc1043f4555e1da395fc6f",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "fb3f88bdfba2db4709ad2ab527fc88994c4c67c8918f15069098ae1499868c50",
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 110,
+          "end_line": 110,
+          "source_sha256": "0fb7dbf67f4ed1a08bddfad6b891a0359f76a2c8eada674395ba6a823ca68b4f",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 3
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp018",
+      "category": "api_usage",
+      "topic_group": "response-basics",
+      "split": "dev",
+      "question": "When is the decorator's response_model preferable to a return annotation?",
+      "answerable": true,
+      "reference_answers": [
+        "Use response_model when the function actually returns a type such as a dict that differs from the declared output model."
+      ],
+      "relevant_document_ids": [
+        "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "5b5dbd29eedba6220c9481c4a0e2f52a7e0c1ef26059badd4c0fbcc90c3ad7e4",
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 24,
+          "end_line": 30,
+          "source_sha256": "2d1b1957fc45cd546fd37f6a1b2e29f94e70a004782473243ac15750159c5583",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 3
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp019",
+      "category": "code_understanding",
+      "topic_group": "response-basics",
+      "split": "dev",
+      "question": "A handler returns a UserIn containing a password, and its decorator specifies UserOut without a password field. What happens to the password in the API response?",
+      "answerable": true,
+      "reference_answers": [
+        "FastAPI filters the result to UserOut, omitting the password field."
+      ],
+      "relevant_document_ids": [
+        "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "af061709fa22e0ce4ae23d28a47375b681833c223dadb165e1ec813c3303928f",
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 110,
+          "end_line": 122,
+          "source_sha256": "47070849b0d971a256c98e3ab2ffd8f23735bed32749dfb3a882219516162337",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 3
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": "FastAPI filters the result to UserOut, omitting the password field.",
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp020",
+      "category": "troubleshooting",
+      "topic_group": "response-basics",
+      "split": "dev",
+      "question": "Why can an endpoint return a server error when its returned object lacks a declared response field?",
+      "answerable": true,
+      "reference_answers": [
+        "The response fails validation, so FastAPI reports a server error rather than sending data with the wrong shape."
+      ],
+      "relevant_document_ids": [
+        "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "4c40d91969db476a3e91550c89a83b922ebb3dc338057626d42fe0d62ed315b6",
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 12,
+          "end_line": 12,
+          "source_sha256": "54d9b8790d5603d0e81362f4c677aacfcc75c634a111141e6d3248e49cd36dcf",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 3
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp021",
+      "category": "factual",
+      "topic_group": "dependencies",
+      "split": "dev",
+      "question": "What does dependency injection supply to a FastAPI handler?",
+      "answerable": true,
+      "reference_answers": [
+        "FastAPI resolves declared requirements and supplies their results to the handler."
+      ],
+      "relevant_document_ids": [
+        "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "cb78b7d014b608148b6fdc9d108568eec9657641f7859df65a77f7dd4d17fdf7",
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 11,
+          "end_line": 11,
+          "source_sha256": "96da2e8c2982155e9cfc04457cccb160b646112f4feaa0dfa841c5ec526f73e5",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 3
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp022",
+      "category": "factual",
+      "topic_group": "dependencies",
+      "split": "dev",
+      "question": "Name a shared resource the dependency system can provide.",
+      "answerable": true,
+      "reference_answers": [
+        "A database connection is one example."
+      ],
+      "relevant_document_ids": [
+        "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "85b520de860de5f554c2716e4e730fcbcb0a29d3951e92cbeef8edf363790b52",
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 16,
+          "end_line": 16,
+          "source_sha256": "7b00bf4632171a88186e99421014da7048eab7ae59c34cd4c6fe3762cc894245",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 3
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp023",
+      "category": "api_usage",
+      "topic_group": "dependencies",
+      "split": "dev",
+      "question": "What should be passed to Depends for a function-based dependency?",
+      "answerable": true,
+      "reference_answers": [
+        "Pass the callable itself, without calling it first."
+      ],
+      "relevant_document_ids": [
+        "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "ec59a6aec201447ae4c55b63b76fc5b624d40489cf5cea579b924c715048ef28",
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 80,
+          "end_line": 80,
+          "source_sha256": "755bc8af8b4771dd5377b7e6d339b5a216521e3b988e74ad0cf78345bf28ba93",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 3
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp024",
+      "category": "code_understanding",
+      "topic_group": "dependencies",
+      "split": "dev",
+      "question": "For commons: Annotated[dict, Depends(common_parameters)], where does the dependency result go?",
+      "answerable": true,
+      "reference_answers": [
+        "FastAPI calls common_parameters and assigns its result to the commons parameter."
+      ],
+      "relevant_document_ids": [
+        "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "73425267af5bb137ebb3202bf2332309a01f018b6b7cc200d3d80a80947cb4df",
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 92,
+          "end_line": 94,
+          "source_sha256": "4ce8ffcdfdac590d208eda07f00054a890b88cbd8ae8798b0af3966ccb1a1f6f",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "139cdb018156af95530bb036cbbdde392b88bfdccc201e68da1dd4c5dffbf6d7",
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 124,
+          "end_line": 124,
+          "source_sha256": "a0f9515598390caacd2ad234e16fe39c33221024960c325c4dc9925f15deafbd",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 3
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": "FastAPI calls common_parameters and assigns its result to the commons parameter.",
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp025",
+      "category": "multi_document",
+      "topic_group": "dependencies",
+      "split": "dev",
+      "question": "Can an async handler use a normal def dependency, and how can a file route capture slashes within its file_path argument?",
+      "answerable": true,
+      "reference_answers": [
+        "Yes, a normal def dependency can be used in an async handler. Use /files/{file_path:path} so file_path can match a path containing slashes."
+      ],
+      "relevant_document_ids": [
+        "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+        "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "35b0608e210c900cbcbf61652659d71a589a89ead624654162279f0921def4c6",
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 145,
+          "end_line": 151,
+          "source_sha256": "a2b01240044f7b86501bd32cc8cfde5cd24fb2a512f1f30c580b04e75c61064c",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "77ad09bcd535278d33d5604564745d882408223a8557826d04e701a89c64c583",
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 220,
+          "end_line": 226,
+          "source_sha256": "20e1d2afc96238319d64b2c145817d74581bbafdd09c65b23abcfc1048e65d88",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 2
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 2
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp026",
+      "category": "factual",
+      "topic_group": "first-steps",
+      "split": "dev",
+      "question": "What standard describes the API schema generated by FastAPI?",
+      "answerable": true,
+      "reference_answers": [
+        "FastAPI generates an OpenAPI schema."
+      ],
+      "relevant_document_ids": [
+        "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+        "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+        "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+        "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+        "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "e8093dee27c1e3f589be87414065258b17bfe57ec1bd6115bc82ecbdc0b1bab0",
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 87,
+          "end_line": 87,
+          "source_sha256": "705b6cf2d50ecdd2cdf9543ba0cb3edb34d475107e08acf9d146b321882a7b9d",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 1
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 1
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 3
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 3
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 1
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp027",
+      "category": "api_usage",
+      "topic_group": "first-steps",
+      "split": "dev",
+      "question": "Which command does the tutorial give for starting the development server?",
+      "answerable": true,
+      "reference_answers": [
+        "Run fastapi dev."
+      ],
+      "relevant_document_ids": [
+        "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "873ff0ca47229dd1082e4e3bd87f11fa154b26b2e708d90d153e8f229e75b13b",
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 379,
+          "end_line": 379,
+          "source_sha256": "52b36189a9387ffcf17d87d744960da339e3f13f9135cb65411aab309f039381",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 3
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp028",
+      "category": "code_understanding",
+      "topic_group": "first-steps",
+      "split": "dev",
+      "question": "What JSON does the tutorial's root endpoint show in the browser?",
+      "answerable": true,
+      "reference_answers": [
+        "It shows {\"message\": \"Hello World\"}."
+      ],
+      "relevant_document_ids": [
+        "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "309e73ebbeb822675091a9a710f2034094ce00d4007e4eb939adf09e27a98437",
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 61,
+          "end_line": 67,
+          "source_sha256": "be00fc91e407bc3cd529e47673a8f7714923240d2fe998cd0059658846dea2e7",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 3
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": "It shows {\"message\": \"Hello World\"}.",
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp029",
+      "category": "api_usage",
+      "topic_group": "first-steps",
+      "split": "dev",
+      "question": "Which URL path opens the interactive page where the typed item_id parameter is shown as an integer?",
+      "answerable": true,
+      "reference_answers": [
+        "Open /docs. The Path Parameters tutorial shows item_id as an integer there."
+      ],
+      "relevant_document_ids": [
+        "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+        "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "9c72e1df06d650736bf612c54fb0d597262ac2afe41777eb83aec99c7e179f01",
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 81,
+          "end_line": 89,
+          "source_sha256": "6c6499b1785ac2d5b0e3f3731f2611e9206cad17c90a3d9f5cb21549749d4440",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 1
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 3
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp030",
+      "category": "unanswerable",
+      "topic_group": "first-steps",
+      "split": "dev",
+      "question": "Which middleware class and constructor argument would allow browser requests from the single origin https://client.example?",
+      "answerable": false,
+      "reference_answers": [],
+      "relevant_document_ids": [],
+      "evidence_spans": [],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": [
+        "missing_evidence"
+      ]
+    },
+    {
+      "query_id": "fp031",
+      "category": "factual",
+      "topic_group": "http-errors",
+      "split": "test",
+      "question": "What range of HTTP statuses does the guide associate with client errors?",
+      "answerable": true,
+      "reference_answers": [
+        "The 400–499 range."
+      ],
+      "relevant_document_ids": [
+        "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "e1751cce09495f1c31bd49e6a13bd21badbc3389193d198641a8f433d6d41e8e",
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 14,
+          "end_line": 14,
+          "source_sha256": "578874b77967568fc06de1e298acf2aac71a86289526c971f800da6e6ae79406",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 3
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp032",
+      "category": "api_usage",
+      "topic_group": "http-errors",
+      "split": "test",
+      "question": "Should an HTTPException be returned or raised from a handler?",
+      "answerable": true,
+      "reference_answers": [
+        "Raise it; it is an exception."
+      ],
+      "relevant_document_ids": [
+        "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "8006fe85bb102abccec414e1588ca5d75a03be126a74fa0c3ef144f9b7b1109b",
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 34,
+          "end_line": 34,
+          "source_sha256": "dbfacbea09f46ed974655f95bed954500535c8be0e79a74a157dc8f50486f4c7",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 3
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp033",
+      "category": "code_understanding",
+      "topic_group": "http-errors",
+      "split": "test",
+      "question": "For the guide's missing item bar, what status and detail are returned?",
+      "answerable": true,
+      "reference_answers": [
+        "HTTP 404 with JSON detail \"Item not found\"."
+      ],
+      "relevant_document_ids": [
+        "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "844a4f357c1d5801a8ebb79bf99a863f9c056cbeccca1868c8f4c7b1384b9c91",
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 54,
+          "end_line": 54,
+          "source_sha256": "cfcb75519f22d6c89b85214211bbc84e65f41dfa962433f9e96ebc20740104e8",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "19cffb4504c6e7cf06a9cf9645b4436984141090bb83f8d9082838188dbc7236",
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 58,
+          "end_line": 58,
+          "source_sha256": "a34f34b8a956b7a25b933c8224dca1cb2e41dda163903e1bbc723763aa7529f4",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 3
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": "HTTP 404 with JSON detail \"Item not found\".",
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp034",
+      "category": "troubleshooting",
+      "topic_group": "http-errors",
+      "split": "test",
+      "question": "Why might a handler registered only for FastAPI's HTTPException miss an exception raised by Starlette internals?",
+      "answerable": true,
+      "reference_answers": [
+        "A Starlette HTTPException is the base class; register the handler for Starlette's HTTPException to catch both."
+      ],
+      "relevant_document_ids": [
+        "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "d02bcf8f601d36780bef10d29ba7ed888b433e7dffb891f5d06fa90f83b2ec04",
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 220,
+          "end_line": 230,
+          "source_sha256": "d2651261be72119a5bc716c6c224fdf04b4365ab6150938188d35c0f07f95674",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 3
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp035",
+      "category": "unanswerable",
+      "topic_group": "http-errors",
+      "split": "test",
+      "question": "Which FastAPI exception should a WebSocket handler raise to close an accepted connection with a policy-violation code?",
+      "answerable": false,
+      "reference_answers": [],
+      "relevant_document_ids": [],
+      "evidence_spans": [],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": [
+        "missing_evidence"
+      ]
+    },
+    {
+      "query_id": "fp036",
+      "category": "factual",
+      "topic_group": "advanced-response",
+      "split": "test",
+      "question": "Does response_model_exclude_unset remove fields explicitly set to values equal to their defaults?",
+      "answerable": true,
+      "reference_answers": [
+        "No. A field explicitly set to its default value is still included."
+      ],
+      "relevant_document_ids": [
+        "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "a9d18659033859fb78ed078ba8060034e979cf7f80fde035b625157bcf249114",
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 238,
+          "end_line": 242,
+          "source_sha256": "857b2a7dc933df7cfe3afc89562a8515cfc406ebe826ea95a26633b6e85d1fd7",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "d16f68ac2460b3716b1b28003e7a5498c80fcf0667db37f69fc6f1733da68c6c",
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 281,
+          "end_line": 295,
+          "source_sha256": "4d9d0b28ada39c91d195ea24609a013fbb832324369796f83abb68ff08f77c2a",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 3
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp037",
+      "category": "api_usage",
+      "topic_group": "advanced-response",
+      "split": "test",
+      "question": "How can response-model generation be disabled for a return annotation FastAPI cannot model?",
+      "answerable": true,
+      "reference_answers": [
+        "Set response_model=None on the path-operation decorator."
+      ],
+      "relevant_document_ids": [
+        "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "88aada9bcd035bdc098caaa79adc1b897d834b1abeb18b94df2a1b22d3c26da6",
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 216,
+          "end_line": 216,
+          "source_sha256": "9f25831aaae213a0d808e2d49c1ae6cba90e6e72eff4e4e30eb34f8bff19cac3",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 3
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp038",
+      "category": "multi_document",
+      "topic_group": "advanced-response",
+      "split": "test",
+      "question": "A route accepts short=on as a bool and has a RedirectResponse return annotation. How is short parsed, and why can FastAPI use that annotation directly?",
+      "answerable": true,
+      "reference_answers": [
+        "short becomes True. RedirectResponse is a Response subclass, so FastAPI can handle that annotation directly."
+      ],
+      "relevant_document_ids": [
+        "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+        "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "5326a303e862af486f2142fe87ee616d62e858fdb470fdbc374792202fe9d593",
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 101,
+          "end_line": 110,
+          "source_sha256": "99215b6466b4ce1a3a63d426d19ae546474a23b299a99236fc777748882eb8fd",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "4082d49d6ba6445f23f4a32e06c34055689d699be564a2c7aade578cb6581b3b",
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 188,
+          "end_line": 198,
+          "source_sha256": "1f6a727efc4a34f55007293f003504d000b3794d314ca25429d2222a276e2c48",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 2
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 2
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp039",
+      "category": "multi_document",
+      "topic_group": "advanced-response",
+      "split": "test",
+      "question": "An item endpoint should send a structured error for missing records and omit untouched defaults from successful responses. What documented options support each behavior?",
+      "answerable": true,
+      "reference_answers": [
+        "Raise HTTPException with status code 404 and a JSON-serializable dictionary as detail for the missing-record error. Set response_model_exclude_unset=True on the route decorator to omit untouched defaults from successful responses."
+      ],
+      "relevant_document_ids": [
+        "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+        "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "fb29fe261be356b9683b42f380996f11f4d9a0454d550920ad7ccc9ac74b21eb",
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 34,
+          "end_line": 40,
+          "source_sha256": "527e11340da63ad1d4fa1f1541fa87e44d335706a9773015e47ea0b4ae771996",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "370216e72b0ef6fdb8b53c949bb06a01bae5d75553dd66331bf9ee770a119dc3",
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 64,
+          "end_line": 68,
+          "source_sha256": "78f57f0ade1e7cef7c22c6c77315f8c2a0aecb2c168a03053ceb1a428e69da93",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "a9d18659033859fb78ed078ba8060034e979cf7f80fde035b625157bcf249114",
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 238,
+          "end_line": 242,
+          "source_sha256": "857b2a7dc933df7cfe3afc89562a8515cfc406ebe826ea95a26633b6e85d1fd7",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 2
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 2
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp040",
+      "category": "unanswerable",
+      "topic_group": "advanced-response",
+      "split": "test",
+      "question": "How do I stream a JSON response incrementally from FastAPI?",
+      "answerable": false,
+      "reference_answers": [],
+      "relevant_document_ids": [],
+      "evidence_spans": [],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": [
+        "missing_evidence"
+      ]
+    },
+    {
+      "query_id": "fp041",
+      "category": "factual",
+      "topic_group": "specialized-routing",
+      "split": "test",
+      "question": "Why should a static /users/me route be declared before /users/{user_id}?",
+      "answerable": true,
+      "reference_answers": [
+        "Routes are checked in declaration order; otherwise the variable route can capture me as user_id."
+      ],
+      "relevant_document_ids": [
+        "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "2c80578201bb08ceae341c5e92ba6c55b4adf730cb6994fe6be4b77a2d1033ca",
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 119,
+          "end_line": 119,
+          "source_sha256": "7cab4bf4ad6b96ca02310480dcb315faea34e8d2c090f6a6a99c3ea1d55dc6be",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "699e9147331c5e97d4573cae1e67979489f69d8de081ad476ed6f81de8a67811",
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 123,
+          "end_line": 123,
+          "source_sha256": "97bc99bb667a7f74ec2f14a8a7467d5f5efac50431ea73386ea8cec160f2120f",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 3
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp042",
+      "category": "code_understanding",
+      "topic_group": "specialized-routing",
+      "split": "test",
+      "question": "In the query-parameter example, what bool does short=yes produce?",
+      "answerable": true,
+      "reference_answers": [
+        "True."
+      ],
+      "relevant_document_ids": [
+        "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "9d329955c8a5522a11819d677d2c337f27c1ef8b712528756fed2310268bfd7b",
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 107,
+          "end_line": 107,
+          "source_sha256": "adb8ae369adb06ed23fb120f37af25c9bc04c1a3966fe7d99baa16f714e4c0cd",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "f12f63ca8a4a6624b5310595c46fce9e6d875f0465964ba8df791510d84d39a1",
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 110,
+          "end_line": 110,
+          "source_sha256": "17d0a3c371fd046c7756fd3864b35a177ce84254166cbebae1d50be26a3aa516",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 3
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": "True.",
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp043",
+      "category": "multi_document",
+      "topic_group": "specialized-routing",
+      "split": "test",
+      "question": "I want a query filter with a fixed set of string choices. Can I reuse the path guide's enum technique, and how should I define the choice type?",
+      "answerable": true,
+      "reference_answers": [
+        "Yes. Query parameters can use enums the same way as path parameters. Define an Enum subclass that also inherits from str, with a fixed value for each member."
+      ],
+      "relevant_document_ids": [
+        "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+        "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "51ac5ae2fc5148caa0a6c5fa9dd4d90282cfd1058264266a4853b36b399ff428",
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 133,
+          "end_line": 141,
+          "source_sha256": "6d04a91fc3cf2dfbdae4ebe199394560b18ada4dfa33841051c4a9b93aa5be99",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "1602cfb8c1174f0641ae72d222795c3da635a7da9ba2607d1b743f142548d91b",
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 186,
+          "end_line": 186,
+          "source_sha256": "96820f1960e1ff0ad8218365648d90168adf470d72b116521f6fd53fc2b1f3d7",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 2
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 2
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp044",
+      "category": "unanswerable",
+      "topic_group": "specialized-routing",
+      "split": "test",
+      "question": "How can I configure per-client request rate limits?",
+      "answerable": false,
+      "reference_answers": [],
+      "relevant_document_ids": [],
+      "evidence_spans": [],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": [
+        "missing_evidence"
+      ]
+    },
+    {
+      "query_id": "fp045",
+      "category": "unanswerable",
+      "topic_group": "specialized-routing",
+      "split": "test",
+      "question": "How do I implement OAuth2 authorization-code flow in these examples?",
+      "answerable": false,
+      "reference_answers": [],
+      "relevant_document_ids": [],
+      "evidence_spans": [],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": [
+        "missing_evidence"
+      ]
+    },
+    {
+      "query_id": "fp046",
+      "category": "troubleshooting",
+      "topic_group": "coverage-gaps",
+      "split": "test",
+      "question": "Why might response_model_include change runtime output without changing the full OpenAPI schema?",
+      "answerable": true,
+      "reference_answers": [
+        "The include/exclude shortcut filters output, but the generated schema remains that of the complete model."
+      ],
+      "relevant_document_ids": [
+        "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "db11c0ffda18d96e2a3ef30dfe514c906a0882cfe202a6fde5ffbb5aae360234",
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 307,
+          "end_line": 317,
+          "source_sha256": "84bdaff3519270454f89d415cfaec54c40850d67f98b3aef15b941a0bf90772b",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 3
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp047",
+      "category": "multi_document",
+      "topic_group": "coverage-gaps",
+      "split": "test",
+      "question": "Which documented mechanism lets several routes share an authentication requirement, and what should a helper raise to stop a request and report an HTTP error?",
+      "answerable": true,
+      "reference_answers": [
+        "Use a dependency to share the authentication requirement. Raise HTTPException in the helper to stop the request and return an HTTP error."
+      ],
+      "relevant_document_ids": [
+        "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+        "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb"
+      ],
+      "evidence_spans": [
+        {
+          "span_id": "abfebc56e786d91059158558f01ac3bcace246e5f6a49ec48ef6d043ce879a60",
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 13,
+          "end_line": 17,
+          "source_sha256": "09506e4fd0a864b16dba6d99957de0fccd2b8f544dddafcf38cb427b22187dca",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        },
+        {
+          "span_id": "dffabe366205096f3bb31c37122dbf8d8240306fa57654830779a7d406e67fb0",
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "start_char": null,
+          "end_char": null,
+          "start_line": 30,
+          "end_line": 36,
+          "source_sha256": "35fa8bc8aaf225e83144269534000da09e24e9fbd49ad70bb51cd9dc68c6f5bf",
+          "page_number": null,
+          "heading_path": [],
+          "quoted_text": null,
+          "required": true
+        }
+      ],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 2
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 2
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": []
+    },
+    {
+      "query_id": "fp048",
+      "category": "unanswerable",
+      "topic_group": "coverage-gaps",
+      "split": "test",
+      "question": "How do I accept a file through UploadFile in a route?",
+      "answerable": false,
+      "reference_answers": [],
+      "relevant_document_ids": [],
+      "evidence_spans": [],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": [
+        "missing_evidence"
+      ]
+    },
+    {
+      "query_id": "fp049",
+      "category": "unanswerable",
+      "topic_group": "coverage-gaps",
+      "split": "test",
+      "question": "What code opens and closes a SQLAlchemy session as a dependency?",
+      "answerable": false,
+      "reference_answers": [],
+      "relevant_document_ids": [],
+      "evidence_spans": [],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": [
+        "missing_evidence"
+      ]
+    },
+    {
+      "query_id": "fp050",
+      "category": "unanswerable",
+      "topic_group": "coverage-gaps",
+      "split": "test",
+      "question": "How do I schedule a BackgroundTask after a response is sent?",
+      "answerable": false,
+      "reference_answers": [],
+      "relevant_document_ids": [],
+      "evidence_spans": [],
+      "relevance_judgments": [
+        {
+          "document_id": "cef40b3215741f09760b6645a7dcbb411953ee022664c4f69377a1c4202e62ef",
+          "grade": 0
+        },
+        {
+          "document_id": "648805da697b596f3e81b387a844197c56700a22ced0b7dd4f3950dd99f78bc4",
+          "grade": 0
+        },
+        {
+          "document_id": "6420c3ae71a21d563d03e2573e85ffddb6b31ca54525730f4dd79eceb1c33b32",
+          "grade": 0
+        },
+        {
+          "document_id": "3e721167573195c2a50123c6437ded77ef7ee8a4029853cde07f56a2afbdb1cb",
+          "grade": 0
+        },
+        {
+          "document_id": "5479d7dfeba2f5578e19fe1bc92b90157343efd9a519a374025f627ede08a09e",
+          "grade": 0
+        },
+        {
+          "document_id": "190f84cc0e157bf067a38132b7b29c0c9a86f30091e3d3a6ee30556c331bdf11",
+          "grade": 0
+        },
+        {
+          "document_id": "44ba61af89a360aa8d51afcde06300d37e44fb7f9ce08bf8a61368692279ae57",
+          "grade": 0
+        }
+      ],
+      "documentation_version": "0.128.0",
+      "source_revision": "8322a4445a3b25acd9b26b61192571b2d92f9bcd",
+      "expected_code_behavior": null,
+      "test_case_refs": [],
+      "scenarios": [
+        "missing_evidence"
+      ]
+    }
+  ]
+}
