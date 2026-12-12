@@ -216,6 +216,7 @@ def test_real_retrieval_adapters_with_synthetic_models(synthetic, monkeypatch, s
     class Encoder:
         def __init__(self, *args, **kwargs):
             assert kwargs["device"] == "cpu"
+            assert kwargs["local_files_only"] is True
 
         def __getitem__(self, key):
             return SimpleNamespace(auto_model=SimpleNamespace(
@@ -228,6 +229,7 @@ def test_real_retrieval_adapters_with_synthetic_models(synthetic, monkeypatch, s
     class Cross:
         def __init__(self, *args, **kwargs):
             assert kwargs["device"] == "cpu"
+            assert kwargs["local_files_only"] is True
             self.model = SimpleNamespace(config=SimpleNamespace(_commit_hash="synthetic"))
 
         def predict(self, pairs):
@@ -243,6 +245,11 @@ def test_real_retrieval_adapters_with_synthetic_models(synthetic, monkeypatch, s
     results, timings = baseline.search("lantern")
     assert {item["chunk_id"] for item in results} == {item["chunk_id"] for item in chunks}
     assert all(value >= 0 for value in timings.values())
+    assert all(value >= 0 for value in baseline.build_timings_ms.values())
+    assert "bm25_index" in baseline.build_timings_ms
     if strategy != "bm25":
         assert (output / "research.faiss").is_file()
         assert baseline.models["embedding"]["resolved_revision"] == "synthetic"
+        assert {"embedding_model_load", "document_embedding", "faiss_index"} <= (
+            baseline.build_timings_ms.keys()
+        )

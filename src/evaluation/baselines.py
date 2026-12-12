@@ -17,14 +17,18 @@ class RetrievalBaseline:
         batch_size: int = 32, embedding_revision: str | None = None,
         reranker_revision: str | None = None, seed: int = 0, threads: int = 1,
     ) -> None:
+        started = perf_counter()
         from src.retrieval.bm25_search import BM25Searcher
 
+        self.build_timings_ms = {"sparse_import": (perf_counter() - started) * 1000}
+        started = perf_counter()
         self.strategy = strategy
         self.candidate_limit = candidate_limit
         self.rerank_limit = rerank_limit
         self.rrf_k = rrf_k
         self.vector = None
         self.bm25 = BM25Searcher(chunks) if strategy != "dense" else None
+        self.build_timings_ms["bm25_index"] = (perf_counter() - started) * 1000
         self.reranker = None
         self.models: dict = {}
         if self.bm25 is not None:
@@ -36,8 +40,11 @@ class RetrievalBaseline:
             }
         if strategy not in BASELINES:
             raise ValueError("unknown baseline")
+        started = perf_counter()
         (directory / "chunks.json").write_bytes(canonical_bytes(chunks))
+        self.build_timings_ms["chunk_persistence"] = (perf_counter() - started) * 1000
         if strategy != "bm25":
+            started = perf_counter()
             import faiss
             import numpy as np
             import torch
@@ -48,19 +55,28 @@ class RetrievalBaseline:
             from src.retrieval.search import VectorSearcher
             from src.retrieval.vector_store import VectorStore
 
+            self.build_timings_ms["dense_import"] = (perf_counter() - started) * 1000
             np.random.seed(seed)
             torch.manual_seed(seed)
             torch.set_num_threads(threads)
             faiss.omp_set_num_threads(threads)
+            started = perf_counter()
             model = SentenceTransformer(
                 DEFAULT_EMBEDDING_MODEL, device="cpu", revision=embedding_revision,
                 local_files_only=True,
             )
+            self.build_timings_ms["embedding_model_load"] = (perf_counter() - started) * 1000
             embedder = EmbeddingService(model=model)
+            started = perf_counter()
             vectors = embedder.embed_documents([chunk["text"] for chunk in chunks], batch_size)
+            self.build_timings_ms["document_embedding"] = (perf_counter() - started) * 1000
+            started = perf_counter()
             store = VectorStore(vectors.shape[1], embedder.model_name)
             store.add(vectors, chunks)
+            self.build_timings_ms["faiss_index"] = (perf_counter() - started) * 1000
+            started = perf_counter()
             store.save(directory, name="research")
+            self.build_timings_ms["faiss_persistence"] = (perf_counter() - started) * 1000
             self.vector = VectorSearcher(embedder, store)
             self.models["embedding"] = {
                 "identity": DEFAULT_EMBEDDING_MODEL, "requested_revision": embedding_revision,
@@ -68,10 +84,12 @@ class RetrievalBaseline:
                 "device": "cpu",
             }
             if strategy == "reranked":
+                started = perf_counter()
                 model = CrossEncoder(
                     DEFAULT_RERANK_MODEL, device="cpu", revision=reranker_revision,
                     local_files_only=True,
                 )
+                self.build_timings_ms["reranker_model_load"] = (perf_counter() - started) * 1000
                 self.reranker = CrossEncoderReranker(model=model)
                 self.models["reranker"] = {
                     "identity": DEFAULT_RERANK_MODEL, "requested_revision": reranker_revision,
