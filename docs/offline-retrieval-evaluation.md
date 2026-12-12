@@ -130,3 +130,7 @@ Before Phase 1E experiments, approve the development experiment matrix, model
 revision pins and resource limits, assess the conservative evidence policy,
 and retain the benchmark's provisional status in every report. Held-out questions
 require explicit authorization.
+
+The preliminary development-only Phase 1E experiments are documented in
+[the fixed protocol](phase1e-baseline-protocol.md) and
+[the comparison report](phase1e-baseline-results.md).
