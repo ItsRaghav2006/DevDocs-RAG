@@ -19,6 +19,7 @@ data/processed/*
 data/index/*
 !data/index/.gitkeep
 /data/kbs/
+/data/research/
 /data/kbs_backup_before_migration/
 /src/data/kbs_backup/
 /docker-build-error.txt

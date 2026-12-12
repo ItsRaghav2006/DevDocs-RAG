@@ -12,6 +12,7 @@ data/raw
 data/processed
 data/index
 data/kbs
+data/research
 data/kbs_backup_before_migration
 src/data/kbs_backup
 docker-build-error.txt

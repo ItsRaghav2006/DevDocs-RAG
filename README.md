@@ -1,5 +1,8 @@
 # DevDocs-RAG
 
+Research corpus acquisition and provenance for offline evaluation are documented in
+[docs/research-corpus.md](docs/research-corpus.md).
+
 DevDocs-RAG is a local documentation search and question-answering application. The React frontend uses a FastAPI backend to manage knowledge bases, index documents, search passages, and generate cited answers through Ollama. Hybrid search combines FAISS vector retrieval and BM25 with reciprocal rank fusion and cross-encoder reranking.
 
 The standard workflow is to create a knowledge base, upload TXT, Markdown, PDF, or DOCX files, and wait for indexing to report **Ready**. Use Search to inspect ranked passages and Chat to ask questions. Citations such as `[S1]` open the matching source card. A separate, read-only FastAPI documentation KB requires the corpus and index described below.
