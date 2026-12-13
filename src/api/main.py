@@ -11,8 +11,10 @@ from time import perf_counter
 
 from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from src.api.diagnostics import DiagnosticsRequest, DiagnosticsResponse, diagnose
 from src.api.schemas import (
     AskRequest,
     AskResponse,
@@ -353,6 +355,55 @@ def vector_search(request: SearchRequest) -> SearchResponse:
         ],
         timings_ms=timings,
     )
+
+
+@app.post("/search/diagnostics", response_model=DiagnosticsResponse, tags=["diagnostics"])
+def retrieval_diagnostics(
+    request: DiagnosticsRequest, download: bool = False
+) -> JSONResponse:
+    try:
+        searcher = _get_vector_searcher() if request.mode == "vector" else _get_hybrid_searcher()
+        return diagnose(searcher, request, download)
+    except (FileNotFoundError, IndexArtifactError) as error:
+        raise HTTPException(status_code=503, detail="Retrieval index unavailable") from error
+    except (EmbeddingError, ValueError) as error:
+        raise HTTPException(
+            status_code=422, detail="Invalid diagnostic request or limits"
+        ) from error
+
+
+@app.post(
+    "/knowledge-bases/{kb_id}/search/diagnostics",
+    response_model=DiagnosticsResponse,
+    tags=["diagnostics"],
+)
+def kb_retrieval_diagnostics(
+    kb_id: str, diagnostic: DiagnosticsRequest, request: Request, download: bool = False
+) -> JSONResponse:
+    registry = _get_registry()
+    try:
+        lock = registry.lock_for(kb_id)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail="Invalid knowledge-base ID") from error
+    except KeyError as error:
+        raise HTTPException(status_code=404, detail="Knowledge base not found") from error
+    with lock:
+        kb = _knowledge_base_or_404(registry, kb_id)
+        try:
+            hybrid = (
+                _get_hybrid_searcher() if kb.built_in else
+                _get_kb_hybrid_searcher(registry, request.app.state.kb_service, kb_id)
+            )
+            searcher = hybrid.vector_searcher if diagnostic.mode == "vector" else hybrid
+            return diagnose(searcher, diagnostic, download)
+        except (FileNotFoundError, IndexArtifactError) as error:
+            raise HTTPException(
+                status_code=503, detail="Knowledge-base index unavailable"
+            ) from error
+        except (EmbeddingError, ValueError) as error:
+            raise HTTPException(
+                status_code=422, detail="Invalid diagnostic request or limits"
+            ) from error
 
 
 @app.post("/ask", response_model=AskResponse, tags=["generation"])
