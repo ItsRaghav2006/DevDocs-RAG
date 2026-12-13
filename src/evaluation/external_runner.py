@@ -71,7 +71,9 @@ def write_json(path: Path, value) -> None:
     os.replace(temporary, path)
 
 
-def execute(root: Path, output: Path, name: str, smoke: bool, host_git: dict) -> dict:
+def execute(
+    root: Path, output: Path, name: str, smoke: bool, host_git: dict, trace: bool = False
+) -> dict:
     import resource
 
     benchmark = load_training(root, name)
@@ -96,6 +98,7 @@ def execute(root: Path, output: Path, name: str, smoke: bool, host_git: dict) ->
                for filename, expected in checks.items()):
             raise ValueError("existing index checksums differ")
     engine = RetrievalBaseline(records, output, "reranked", reuse_index=reuse_index, **SETTINGS)
+    engine.trace_enabled = trace
     construction = {"wall_ms": (perf_counter()-started)*1000,
                     "cpu_ms": (process_time()-cpu)*1000, "stages_ms": engine.build_timings_ms}
     index_hashes = {p.name: digest(p.read_bytes()) for p in output.iterdir() if p.is_file()}
@@ -112,6 +115,8 @@ def execute(root: Path, output: Path, name: str, smoke: bool, host_git: dict) ->
         checkpoint = output / f"{strategy}.checkpoint.json"
         prior = json.loads(checkpoint.read_bytes()) if checkpoint.exists() else {}
         observations = prior.get("queries", [])
+        if any((item.get("trace") is not None) != trace for item in observations):
+            raise ValueError("checkpoint tracing setting differs; use a new output directory")
         failures = prior.get("failures", [])
         completed = {item["query_id"] for item in observations + failures}
         if not completed <= set(selected):
@@ -134,6 +139,8 @@ def execute(root: Path, output: Path, name: str, smoke: bool, host_git: dict) ->
                 observations.append({"query_id": query_id, "ranked": ranked,
                                      "wall_ms": (perf_counter()-started)*1000,
                                      "cpu_ms": (process_time()-cpu)*1000, "stages_ms": timings})
+                if engine.last_trace is not None:
+                    observations[-1]["trace"] = engine.last_trace.model_dump(mode="json")
             except Exception as exc:
                 failures.append({"query_id": query_id, "error": str(exc)})
             write_json(checkpoint, {"queries": observations, "failures": failures})
@@ -195,6 +202,7 @@ def main() -> None:
     parser.add_argument("--dataset", choices=tuple(SIZES), required=True)
     parser.add_argument("--execute", action="store_true", help="Run full training subset")
     parser.add_argument("--approved-hours", type=float, default=2)
+    parser.add_argument("--trace", action="store_true")
     args = parser.parse_args()
     allowed = Path("data/research").resolve()
     if allowed not in args.output.resolve().parents:
@@ -208,7 +216,7 @@ def main() -> None:
         if projected > args.approved_hours * 3600:
             raise ValueError("projected runtime exceeds approved budget")
     host_git = json.loads((args.output.parent / "host-git.json").read_bytes())
-    report = execute(args.root, args.output, args.dataset, not args.execute, host_git)
+    report = execute(args.root, args.output, args.dataset, not args.execute, host_git, args.trace)
     print(args.dataset, "projected seconds", report["projected_full_seconds"], flush=True)
 
 

@@ -121,6 +121,7 @@ def evaluate_queries(dataset, chunks, sources, baseline, split, k_values) -> lis
             query_id=query.query_id, ranked_results=ranked, timings_ms=timings,
             cpu_time_ms=(process_time() - cpu_started) * 1000,
             metrics=metrics, failure=failure,
+            trace=getattr(baseline, "last_trace", None),
         ))
     return observations
 
@@ -206,6 +207,7 @@ def run(
     candidate_limit: int = 50, rerank_limit: int = 30, rrf_k: int = 60,
     batch_size: int = 32, embedding_revision: str | None = None,
     reranker_revision: str | None = None, backend_factory=RetrievalBaseline,
+    trace: bool = False,
 ) -> Path:
     if split not in ("dev", "test") or (split == "test" and not authorize_test):
         raise ValueError("held-out test evaluation requires --authorize-held-out")
@@ -247,6 +249,8 @@ def run(
             embedding_revision=embedding_revision, reranker_revision=reranker_revision,
             seed=seed, threads=threads,
         )
+        if trace:
+            backend.trace_enabled = True
     except Exception as exc:
         (directory / "build-failure.json").write_bytes(canonical_bytes({
             "failure": f"{type(exc).__name__}: {exc}", "git": git,
@@ -283,6 +287,7 @@ def run(
         retrieval=RetrievalSettings(
             strategy=strategy, top_k=max(k_values), candidate_limit=candidate_limit,
             rerank_limit=rerank_limit, rrf_k=rrf_k,
+            parameters={"tracing_enabled": trace},
         ),
     )
     result = ExperimentResult(
@@ -325,6 +330,7 @@ def main() -> None:
         parser.add_argument("--" + flag, type=int, default=default)
     parser.add_argument("--embedding-revision")
     parser.add_argument("--reranker-revision")
+    parser.add_argument("--trace", action="store_true", help="Export structured retrieval traces")
     args = parser.parse_args()
     output = run(
         args.corpus_root, args.benchmark, args.baseline, args.split, args.authorize_held_out,
@@ -333,6 +339,7 @@ def main() -> None:
         candidate_limit=args.candidate_limit, rerank_limit=args.rerank_limit, rrf_k=args.rrf_k,
         batch_size=args.batch_size, embedding_revision=args.embedding_revision,
         reranker_revision=args.reranker_revision,
+        trace=args.trace,
     )
     print(output)
     payload = json.loads((output / "result.json").read_bytes())

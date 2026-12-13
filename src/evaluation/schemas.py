@@ -7,6 +7,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from src.retrieval.tracing import RetrievalTrace
+
 
 class EvaluationModel(BaseModel):
     """Reject unknown fields so misspelled benchmark labels cannot be ignored."""
@@ -175,6 +177,7 @@ class QueryResult(EvaluationModel):
     context_token_count: int | None = Field(default=None, ge=0)
     metrics: dict[str, float | None] = Field(default_factory=dict)
     failure: str | None = None
+    trace: RetrievalTrace | None = None
 
     @model_validator(mode="after")
     def validate_ranks(self) -> QueryResult:

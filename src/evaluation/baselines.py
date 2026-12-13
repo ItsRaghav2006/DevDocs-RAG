@@ -6,6 +6,7 @@ from pathlib import Path
 from time import perf_counter
 
 from src.evaluation.research_index import canonical_bytes
+from src.retrieval.tracing import RetrievalTrace
 
 BASELINES = ("bm25", "dense", "hybrid", "reranked")
 
@@ -17,6 +18,7 @@ class RetrievalBaseline:
         batch_size: int = 32, embedding_revision: str | None = None,
         reranker_revision: str | None = None, seed: int = 0, threads: int = 1,
         reuse_index: bool = False,
+        trace_enabled: bool = False,
     ) -> None:
         started = perf_counter()
         from src.retrieval.bm25_search import BM25Searcher
@@ -24,6 +26,8 @@ class RetrievalBaseline:
         self.build_timings_ms = {"sparse_import": (perf_counter() - started) * 1000}
         started = perf_counter()
         self.strategy = strategy
+        self.trace_enabled = trace_enabled
+        self.last_trace: RetrievalTrace | None = None
         self.candidate_limit = candidate_limit
         self.rerank_limit = rerank_limit
         self.rrf_k = rrf_k
@@ -114,11 +118,15 @@ class RetrievalBaseline:
         from src.retrieval.fusion import reciprocal_rank_fusion
         from src.retrieval.hybrid_search import HybridSearcher
 
+        self.last_trace = RetrievalTrace(configuration={
+            "strategy": self.strategy, "candidate_limit": self.candidate_limit,
+            "rerank_limit": self.rerank_limit, "rrf_k": self.rrf_k,
+        }) if self.trace_enabled else None
         if self.strategy == "reranked":
             response = HybridSearcher(
                 self.vector, self.bm25, self.reranker,
                 self.candidate_limit, self.rerank_limit, self.rrf_k,
-            ).search(query, top_k=self.rerank_limit)
+            ).search(query, top_k=self.rerank_limit, trace=self.last_trace)
             return response.results, response.timings_ms
         rankings = []
         timings = {}
@@ -129,10 +137,19 @@ class RetrievalBaseline:
             results = searcher.search(query, self.candidate_limit)
             rankings.append(HybridSearcher._metadata(results))
             timings[name] = (perf_counter() - started) * 1000
+            if self.last_trace is not None:
+                self.last_trace.record("dense" if name == "vector" else name,
+                                       rankings[-1], timings[name])
         if len(rankings) == 2:
             started = perf_counter()
-            results = reciprocal_rank_fusion(rankings, self.rrf_k)[:self.rerank_limit]
+            all_fused = reciprocal_rank_fusion(rankings, self.rrf_k)
+            results = all_fused[:self.rerank_limit]
             timings["fusion"] = (perf_counter() - started) * 1000
+            if self.last_trace is not None:
+                self.last_trace.record("rrf", all_fused, timings["fusion"],
+                                       rankings={"dense": rankings[0], "bm25": rankings[1]},
+                                       rrf_k=self.rrf_k)
+                self.last_trace.reject(all_fused[self.rerank_limit:], "rrf", "rerank_limit")
         else:
             results = rankings[0]
         return results, timings

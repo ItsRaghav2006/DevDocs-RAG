@@ -253,3 +253,24 @@ def test_real_retrieval_adapters_with_synthetic_models(synthetic, monkeypatch, s
         assert {"embedding_model_load", "document_embedding", "faiss_index"} <= (
             baseline.build_timings_ms.keys()
         )
+
+
+def test_trace_is_exported_with_configuration_using_fixture_backend(synthetic):
+    from src.retrieval.tracing import RetrievalTrace
+
+    class TracedFixture(FixtureBaseline):
+        def search(self, question):
+            self.last_trace = RetrievalTrace(configuration={"strategy": "fixture"})
+            rows, timing = super().search(question)
+            self.last_trace.record("bm25", rows, timing["fixture"])
+            return rows, timing
+
+    root, spec, benchmark, _, output, _ = synthetic
+    directory = runner.run(
+        root, benchmark, "bm25", spec=spec, output_root=output,
+        backend_factory=TracedFixture, trace=True,
+    )
+    result = json.loads((directory / "result.json").read_bytes())["result"]
+    assert result["config"]["retrieval"]["parameters"]["tracing_enabled"] is True
+    assert result["queries"][0]["trace"]["schema_version"] == "1.0"
+    assert result["queries"][0]["trace"]["stages"][0]["candidate_count"] > 0

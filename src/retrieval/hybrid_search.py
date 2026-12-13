@@ -7,6 +7,7 @@ from time import perf_counter
 from typing import Any, Protocol
 
 from src.retrieval.fusion import reciprocal_rank_fusion
+from src.retrieval.tracing import RetrievalTrace
 
 
 class QuerySearcher(Protocol):
@@ -53,7 +54,9 @@ class HybridSearcher:
             for result in results
         ]
 
-    def search(self, query: str, top_k: int = 5) -> HybridSearchResponse:
+    def search(
+        self, query: str, top_k: int = 5, *, trace: RetrievalTrace | None = None
+    ) -> HybridSearchResponse:
         if not isinstance(query, str) or not query.strip():
             raise ValueError("query must be a non-empty string")
         if top_k <= 0:
@@ -65,12 +68,27 @@ class HybridSearcher:
         mark = perf_counter()
         bm25 = self._metadata(self.bm25_searcher.search(query, self.candidate_limit))
         bm25_ms = (perf_counter() - mark) * 1_000
+        if trace is not None:
+            trace.configuration.update(candidate_limit=self.candidate_limit,
+                                       rerank_limit=self.rerank_limit, rrf_k=self.rrf_k,
+                                       top_k=top_k, strategy="reranked")
+            trace.record("dense", vector, vector_ms)
+            trace.record("bm25", bm25, bm25_ms)
         mark = perf_counter()
-        fused = reciprocal_rank_fusion([vector, bm25], self.rrf_k)[: self.rerank_limit]
+        all_fused = reciprocal_rank_fusion([vector, bm25], self.rrf_k)
+        fused = all_fused[: self.rerank_limit]
         fusion_ms = (perf_counter() - mark) * 1_000
+        if trace is not None:
+            trace.record("rrf", all_fused, fusion_ms,
+                         rankings={"dense": vector, "bm25": bm25}, rrf_k=self.rrf_k)
+            trace.reject(all_fused[self.rerank_limit:], "rrf", "rerank_limit")
         mark = perf_counter()
-        reranked = self.reranker.rerank(query, fused)[:top_k]
+        all_reranked = self.reranker.rerank(query, fused)
+        reranked = all_reranked[:top_k]
         rerank_ms = (perf_counter() - mark) * 1_000
+        if trace is not None:
+            trace.record("cross_encoder", all_reranked, rerank_ms, previous=fused)
+            trace.reject(all_reranked[top_k:], "cross_encoder", "top_k")
         return HybridSearchResponse(
             results=reranked,
             timings_ms={
