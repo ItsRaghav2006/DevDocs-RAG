@@ -95,13 +95,14 @@ class RecoveryTrace(TraceModel):
 
 
 class RetrievalTrace(TraceModel):
-    schema_version: Literal["1.0", "1.1", "1.2", "1.3"] = "1.0"
+    schema_version: Literal["1.0", "1.1", "1.2", "1.3", "1.4"] = "1.0"
     configuration: dict[str, Any] = Field(default_factory=dict)
     stages: list[TraceStage] = Field(default_factory=list)
     rejections: list[CandidateRejection] = Field(default_factory=list)
     context_selection: ContextSelection | None = None
     routing: AdaptiveRouting | None = None
     recovery: RecoveryTrace | None = None
+    inference_resources: dict[str, Any] | None = None
 
     @model_serializer(mode="wrap")
     def serialize_trace(self, handler):
@@ -112,6 +113,8 @@ class RetrievalTrace(TraceModel):
             result.pop("routing", None)
         if self.recovery is None:
             result.pop("recovery", None)
+        if self.inference_resources is None:
+            result.pop("inference_resources", None)
         return result
 
     def record(self, name: str, rows: list[dict], latency_ms: float,

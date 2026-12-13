@@ -7,6 +7,7 @@ from time import perf_counter
 
 from src.evaluation.research_index import canonical_bytes
 from src.retrieval.adaptive import AdaptiveConfig, AdaptiveSearcher
+from src.retrieval.resources import InferenceConfig, InferenceRuntime, record_resources
 from src.retrieval.tracing import RetrievalTrace
 
 BASELINES = ("bm25", "dense", "hybrid", "reranked")
@@ -21,6 +22,7 @@ class RetrievalBaseline:
         reranker_revision: str | None = None, seed: int = 0, threads: int = 1,
         reuse_index: bool = False,
         trace_enabled: bool = False,
+        inference_config: InferenceConfig | None = None,
     ) -> None:
         started = perf_counter()
         from src.retrieval.bm25_search import BM25Searcher
@@ -31,6 +33,7 @@ class RetrievalBaseline:
         self.trace_enabled = trace_enabled
         self.last_trace: RetrievalTrace | None = None
         self.adaptive_config = None
+        self.inference_runtime = None
         self.candidate_limit = candidate_limit
         self.rerank_limit = rerank_limit
         self.rrf_k = rrf_k
@@ -65,6 +68,9 @@ class RetrievalBaseline:
             from src.retrieval.vector_store import VectorStore
 
             self.build_timings_ms["dense_import"] = (perf_counter() - started) * 1000
+            if inference_config is not None:
+                self.inference_runtime = InferenceRuntime(inference_config)
+                threads = inference_config.cpu_threads or threads
             np.random.seed(seed)
             torch.manual_seed(seed)
             torch.set_num_threads(threads)
@@ -75,7 +81,8 @@ class RetrievalBaseline:
                 local_files_only=True,
             )
             self.build_timings_ms["embedding_model_load"] = (perf_counter() - started) * 1000
-            embedder = EmbeddingService(model=model)
+            embedder = EmbeddingService(model=model, resources=self.inference_runtime,
+                                        model_revision=embedding_revision)
             if reuse_index:
                 started = perf_counter()
                 store = VectorStore.load(
@@ -110,7 +117,9 @@ class RetrievalBaseline:
                     local_files_only=True,
                 )
                 self.build_timings_ms["reranker_model_load"] = (perf_counter() - started) * 1000
-                self.reranker = CrossEncoderReranker(model=model)
+                self.reranker = CrossEncoderReranker(
+                    model=model, resources=self.inference_runtime, model_revision=reranker_revision
+                )
                 self.models["reranker"] = {
                     "identity": DEFAULT_RERANK_MODEL, "requested_revision": reranker_revision,
                     "resolved_revision": getattr(model.model.config, "_commit_hash", None),
@@ -166,4 +175,5 @@ class RetrievalBaseline:
                 self.last_trace.reject(all_fused[self.rerank_limit:], "rrf", "rerank_limit")
         else:
             results = rankings[0]
+        record_resources(self.last_trace, getattr(self.vector, "embedder", None), self.reranker)
         return results, timings

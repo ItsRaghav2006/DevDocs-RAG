@@ -22,6 +22,7 @@ from src.retrieval.recovery import (
     technical_identifiers,
     within_deadline,
 )
+from src.retrieval.resources import record_resources
 from src.retrieval.tracing import (
     AdaptiveRouting,
     RecoveryAttempt,
@@ -412,6 +413,8 @@ class AdaptiveSearcher:
             trace.routing = routing
             trace.recovery = recovery_trace
             trace.reject(results[top_k:], "adaptive", "top_k")
+            record_resources(trace, getattr(self.searchers["dense"], "embedder", None),
+                             self.reranker)
         if not rankings and not recovered:
             raise AdaptiveRetrievalError("All adaptive retrieval stages failed or unavailable")
         timings["total"] = (perf_counter()-started)*1000

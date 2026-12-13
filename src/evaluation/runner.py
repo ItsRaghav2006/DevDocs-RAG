@@ -41,6 +41,7 @@ from src.ingestion.chunker import ChunkingConfig
 from src.ingestion.structured import StructureChunkingConfig, chunk_markdown
 from src.retrieval.adaptive import AdaptiveConfig
 from src.retrieval.context import ContextConfig, assemble_context
+from src.retrieval.resources import InferenceConfig
 from src.retrieval.tracing import RetrievalTrace
 
 
@@ -261,7 +262,10 @@ def run(
     context_config: ContextConfig | None = None,
     evidence_protocol: str = "strict-single-chunk-v1",
     adaptive_config: AdaptiveConfig | None = None,
+    inference_config: InferenceConfig | None = None,
 ) -> Path:
+    if inference_config is not None:
+        threads = inference_config.cpu_threads or threads
     if evidence_protocol not in {"strict-single-chunk-v1", "source-token-union-v2"}:
         raise ValueError("unknown evidence matching protocol")
     if adaptive_config is not None and strategy != "adaptive":
@@ -311,6 +315,7 @@ def run(
             rerank_limit=rerank_limit, rrf_k=rrf_k, batch_size=batch_size,
             embedding_revision=embedding_revision, reranker_revision=reranker_revision,
             seed=seed, threads=threads,
+            **({"inference_config": inference_config} if inference_config is not None else {}),
         )
         if trace:
             backend.trace_enabled = True
@@ -386,6 +391,8 @@ def run(
         "split": split, "held_out_authorized": authorize_test,
         "index_build_ms": build_ms, "memory_measurement": None,
         "adaptive_policy": adaptive_config.model_dump() if adaptive_config is not None else None,
+        "inference_configuration": (inference_config.model_dump()
+                                    if inference_config is not None else None),
         "evidence_policy": "complete raw-source token span inside one retrieved chunk",
         "latency_policy": "no warm-up; model loading and index building excluded from query times",
     }, dataset)
@@ -396,6 +403,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", choices=EVALUATION_STRATEGIES, default="bm25")
     parser.add_argument("--adaptive-policy", type=Path, help="Versioned AdaptiveConfig JSON")
+    parser.add_argument("--inference-config", type=Path)
     parser.add_argument(
         "--benchmark", type=Path, default=Path("benchmarks/fastapi_pilot_v0.1.json")
     )
@@ -432,6 +440,8 @@ def main() -> None:
         evidence_protocol=args.evidence_protocol,
         adaptive_config=(AdaptiveConfig.model_validate_json(args.adaptive_policy.read_bytes())
                          if args.adaptive_policy is not None else None),
+        inference_config=(InferenceConfig.model_validate_json(args.inference_config.read_bytes())
+                          if args.inference_config is not None else None),
     )
     print(output)
     payload = json.loads((output / "result.json").read_bytes())

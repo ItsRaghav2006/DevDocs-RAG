@@ -346,3 +346,15 @@ def test_adaptive_strategy_exports_routing_and_policy_with_fixture_retrievers(sy
         assert payload["recovery_summary"]["traced_queries"] == 3
     else:
         assert trace["schema_version"] == "1.2" and "recovery" not in trace
+
+
+def test_inference_policy_export_uses_effective_threads(synthetic):
+    from src.retrieval.resources import InferenceConfig
+
+    root, spec, benchmark, _, output, _ = synthetic
+    directory = runner.run(root, benchmark, "bm25", spec=spec, output_root=output,
+                           backend_factory=FixtureBaseline,
+                           inference_config=InferenceConfig(cpu_threads=2))
+    payload = json.loads((directory / "result.json").read_bytes())
+    assert payload["provenance"]["threads"] == 2
+    assert payload["provenance"]["inference_configuration"]["cpu_threads"] == 2

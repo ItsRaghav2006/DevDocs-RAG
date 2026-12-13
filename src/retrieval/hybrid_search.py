@@ -7,6 +7,7 @@ from time import perf_counter
 from typing import Any, Protocol
 
 from src.retrieval.fusion import reciprocal_rank_fusion
+from src.retrieval.resources import record_resources
 from src.retrieval.tracing import RetrievalTrace
 
 
@@ -89,6 +90,7 @@ class HybridSearcher:
         if trace is not None:
             trace.record("cross_encoder", all_reranked, rerank_ms, previous=fused)
             trace.reject(all_reranked[top_k:], "cross_encoder", "top_k")
+            record_resources(trace, getattr(self.vector_searcher, "embedder", None), self.reranker)
         return HybridSearchResponse(
             results=reranked,
             timings_ms={
