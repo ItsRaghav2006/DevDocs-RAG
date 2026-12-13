@@ -23,7 +23,7 @@ from src.retrieval.recovery import (
     technical_identifiers,
     within_deadline,
 )
-from src.retrieval.resources import record_resources
+from src.retrieval.resources import record_resources, synchronous_inference
 from src.retrieval.selective_reranking import (
     SelectiveRerankingConfig,
     candidate_budget,
@@ -73,6 +73,14 @@ def analyze_query(query: str) -> QueryAnalysis:
                          word_count=len(words), identifier_count=len(identifiers))
 
 
+class PolicyRefinement(TraceModel):
+    """Opt-in hybrid-first policy; admission estimates are not latency guarantees."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False, frozen=True)
+    schema_version: Literal["1.0"] = "1.0"
+    estimated_pair_ms: float = Field(default=200, gt=0, le=60_000)
+
+
 class AdaptiveConfig(TraceModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False, frozen=True)
     schema_version: Literal["1.0"] = "1.0"
@@ -94,6 +102,7 @@ class AdaptiveConfig(TraceModel):
     failure_fallback: bool = True
     recovery: RecoveryConfig | None = None
     reranking_policy: SelectiveRerankingConfig | None = None
+    refinement: PolicyRefinement | None = None
 
     @model_validator(mode="after")
     def coherent(self):
@@ -103,6 +112,10 @@ class AdaptiveConfig(TraceModel):
                 or self.rerank_limit > self.max_total_candidates
                 or (self.recovery is None and self.max_stage_calls > 3)):
             raise ValueError("inconsistent routing categories or candidate budgets")
+        if self.refinement is not None and (
+            self.max_stage_calls < 2 or self.max_total_candidates < 2*self.candidate_limit
+        ):
+            raise ValueError("hybrid-first refinement requires two full retrieval budgets")
         return self
 
 
@@ -148,22 +161,46 @@ class AdaptiveSearcher:
             raise ValueError("top_k must be positive")
         started, cpu = perf_counter(), process_time()
         config = self.config
+        refinement = config.refinement
+        if refinement is not None and top_k > config.candidate_limit:
+            raise ValueError("top_k exceeds the refined candidate depth")
         recovery = config.recovery
         if recovery is not None and isinstance(query, str) and len(query) > 10_000:
             raise ValueError("recovery query exceeds the character limit")
         analysis = analyze_query(query)
-        deadline = started + recovery.latency_budget_ms / 1000 if recovery is not None else None
+        deadline = (started + recovery.latency_budget_ms / 1000
+                    if recovery is not None and refinement is None else None)
+        runtimes = {id(runtime): runtime for component in (
+            getattr(self.searchers["dense"], "embedder", None), self.reranker
+        ) if (runtime := getattr(component, "resources", None)) is not None}
+        before_resources = {key: runtime.snapshot()["consumption"]
+                            for key, runtime in runtimes.items()} if refinement else {}
         rankings, timings, decisions = {}, {}, []
         calls, candidate_count, requested_count, reranked_count = 0, 0, 0, 0
+        call_overrun_ms = 0.0
         failed, attempted = set(), set()
         seen_queries: set[tuple[str, str]] = set()
 
         def run_call(operation, call_deadline=None):
+            nonlocal call_overrun_ms
             effective = deadline
             if call_deadline is not None:
                 effective = (min(effective, call_deadline)
                              if effective is not None else call_deadline)
-            return operation() if effective is None else within_deadline(operation, effective)
+            if refinement is None:
+                return operation() if effective is None else within_deadline(operation, effective)
+            if effective is not None and perf_counter() >= effective:
+                raise RecoveryDeadlineExceeded
+            try:
+                with synchronous_inference():
+                    value = operation()
+            finally:
+                if effective is not None:
+                    call_overrun_ms = max(call_overrun_ms,
+                                          max(0, perf_counter()-effective)*1000)
+            if effective is not None and perf_counter() >= effective:
+                raise RecoveryDeadlineExceeded
+            return value
 
         def decision(action, reason, stage=None):
             decisions.append(RoutingDecision(action=action, reason=reason, stage=stage))
@@ -226,11 +263,11 @@ class AdaptiveSearcher:
                 return reciprocal_rank_fusion([rankings["dense"], rankings["bm25"]], config.rrf_k)
             return next(iter(rankings.values()), [])
 
-        route = config.category_routes[analysis.labels[0]]
-        decision("route", "category:"+analysis.labels[0], route)
+        route = "hybrid" if refinement else config.category_routes[analysis.labels[0]]
+        decision("route", "hybrid_first" if refinement else "category:"+analysis.labels[0], route)
         stages = [route] if route in {"bm25", "dense"} else ["dense", "bm25"]
         for stage in stages:
-            retrieve(stage, config.initial_limit)
+            retrieve(stage, config.candidate_limit if refinement else config.initial_limit)
         results = fused()
         signals = retrieval_signals(query, rankings, results)
         def insufficient(observed, minimum):
@@ -251,12 +288,18 @@ class AdaptiveSearcher:
         signals = retrieval_signals(query, rankings, results)
         if trace is not None and len(rankings) == 2:
             trace.record("rrf", results, timings["fusion"], rankings=rankings, rrf_k=config.rrf_k)
+        if refinement is not None:
+            timings["baseline"] = (perf_counter()-started)*1000
+            if recovery is not None:
+                deadline = perf_counter() + recovery.latency_budget_ms / 1000
         weak = insufficient(signals, config.min_candidates)
         overlap = signals["candidate_overlap"]
         rerank = route == "reranked" or (config.selective_reranking and (
             weak or "ambiguous" in analysis.labels or "code" in analysis.labels
             or (overlap is not None and overlap < config.disagreement_threshold)))
-        smart = config.reranking_policy
+        smart = config.reranking_policy or (
+            SelectiveRerankingConfig() if refinement and config.selective_reranking else None
+        )
         smart_report = None
         smart_started = perf_counter()
         smart_deadline = smart_started + smart.latency_budget_ms / 1000 if smart else None
@@ -271,6 +314,30 @@ class AdaptiveSearcher:
                 outcome="bypass", reason=reason, candidate_budget=pool_limit, signals=detail
             )
             decision("selective_rerank_plan", reason, "cross_encoder")
+        if refinement is not None:
+            output_weak = insufficient(
+                retrieval_signals(query, rankings, results[:top_k]),
+                min(config.min_candidates, top_k),
+            )
+            state = evidence_state(query, results[:top_k], recovery or RecoveryConfig(),
+                                   weak=output_weak)
+            needs_rerank = bool(set(state["reasons"]) & {
+                "empty", "weak", "missing_technical_identifiers", "incomplete_clause_coverage",
+            }) and not state["conflicts"]
+            if not needs_rerank or smart is None:
+                rerank = False
+                decision("skip", "hybrid_evidence_proxy_met" if not state["reasons"]
+                         else "no_safe_rerank_escalation", "cross_encoder")
+                if smart_report is not None:
+                    smart_report.reason = decisions[-1].reason
+            elif rerank:
+                available_ms = max(0, min(
+                    value for value in (deadline, smart_deadline) if value is not None
+                )-perf_counter())*1000
+                if pool_limit * refinement.estimated_pair_ms > available_ms:
+                    rerank = False
+                    decision("skip", "predicted_cost_exceeds_budget", "cross_encoder")
+                    smart_report.reason = "predicted_cost_exceeds_budget"
         if (recovery is not None and rerank and calls == config.max_stage_calls - 1
                 and evidence_state(query, results[:top_k], recovery, weak=weak)["reasons"]):
             decision("skip", "reserve_recovery_call", "cross_encoder")
@@ -520,12 +587,28 @@ class AdaptiveSearcher:
                                       reranked_count=reranked_count,
                                       wall_ms=(perf_counter()-started)*1000,
                                       cpu_ms=(process_time()-cpu)*1000))
+        if refinement is not None:
+            after = {key: runtime.snapshot()["consumption"] for key, runtime in runtimes.items()}
+            routing.resources.inference_wall_ms = sum(
+                value["inference_wall_ms"]-before_resources[key]["inference_wall_ms"]
+                for key, value in after.items()
+            )
+            routing.resources.inference_cpu_ms = sum(
+                value["process_cpu_ms"]-before_resources[key]["process_cpu_ms"]
+                for key, value in after.items()
+            )
+            routing.resources.active_inference_at_return = sum(v["active"] for v in after.values())
+            routing.resources.deadline_overrun_ms = call_overrun_ms
+            routing.signals["execution_mode"] = "synchronous_cooperative_deadline"
+            routing.signals["result_depth"] = top_k
         self.last_routing = routing
         if trace is not None:
             trace.schema_version = "1.3" if recovery_trace is not None else "1.2"
             if smart_report is not None:
                 trace.schema_version = "1.5"
                 trace.selective_reranking = smart_report
+            if refinement is not None:
+                trace.schema_version = "1.6"
             trace.routing = routing
             trace.recovery = recovery_trace
             trace.reject(results[top_k:], "adaptive", "top_k")

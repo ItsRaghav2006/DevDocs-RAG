@@ -62,6 +62,10 @@ class RoutingResources(TraceModel):
     reranked_count: int = Field(ge=0)
     wall_ms: float = Field(ge=0)
     cpu_ms: float = Field(ge=0)
+    inference_wall_ms: float | None = Field(default=None, ge=0)
+    inference_cpu_ms: float | None = Field(default=None, ge=0)
+    active_inference_at_return: int | None = Field(default=None, ge=0)
+    deadline_overrun_ms: float | None = Field(default=None, ge=0)
 
 
 class AdaptiveRouting(TraceModel):
@@ -113,7 +117,7 @@ class SelectiveRerankingTrace(TraceModel):
 
 
 class RetrievalTrace(TraceModel):
-    schema_version: Literal["1.0", "1.1", "1.2", "1.3", "1.4", "1.5"] = "1.0"
+    schema_version: Literal["1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6"] = "1.0"
     configuration: dict[str, Any] = Field(default_factory=dict)
     stages: list[TraceStage] = Field(default_factory=list)
     rejections: list[CandidateRejection] = Field(default_factory=list)

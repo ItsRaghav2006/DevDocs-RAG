@@ -142,8 +142,7 @@ class RetrievalBaseline:
                 rrf_k=self.rrf_k,
             )
             response = AdaptiveSearcher(self.vector, self.bm25, self.reranker, config).search(
-                query, top_k=(getattr(self, "adaptive_top_k", self.rerank_limit)
-                              if config.reranking_policy is not None else self.rerank_limit),
+                query, top_k=getattr(self, "adaptive_top_k", self.rerank_limit),
                 trace=self.last_trace
             )
             return response.results, response.timings_ms

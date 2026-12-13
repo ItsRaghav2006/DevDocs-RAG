@@ -6,8 +6,10 @@ import json
 import os
 import sys
 from collections import OrderedDict
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import Future
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from threading import BoundedSemaphore, Lock, Thread
 from time import perf_counter, process_time
@@ -22,6 +24,17 @@ T = TypeVar("T")
 _GLOBAL_SLOTS = BoundedSemaphore(4)
 _CPU_LOCK = Lock()
 _CPU_THREADS: int | None = None
+_INLINE: ContextVar[bool] = ContextVar("inline_inference", default=False)
+
+
+@contextmanager
+def synchronous_inference() -> Iterator[None]:
+    """Cooperative deadlines: finish owned native work before returning a response."""
+    token = _INLINE.set(True)
+    try:
+        yield
+    finally:
+        _INLINE.reset(token)
 
 
 class InferenceConfig(TraceModel):
@@ -120,7 +133,10 @@ class InferenceRuntime:
                 result.set_result(value)
 
         try:
-            Thread(target=work, daemon=True, name="bounded-inference").start()
+            if _INLINE.get():
+                work()
+            else:
+                Thread(target=work, daemon=True, name="bounded-inference").start()
         except BaseException:
             self._increment(active=-1)
             for held in acquired:
@@ -190,6 +206,6 @@ def record_resources(trace, embedder=None, reranker=None) -> None:
         if runtime is not None:
             reports[name] = runtime.snapshot()
     if reports:
-        if trace.schema_version != "1.5":
+        if trace.schema_version not in {"1.5", "1.6"}:
             trace.schema_version = "1.4"
         trace.inference_resources = reports
