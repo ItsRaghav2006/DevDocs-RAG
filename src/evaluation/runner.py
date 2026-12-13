@@ -191,6 +191,21 @@ def export_run(directory: Path, result: ExperimentResult, provenance: dict, data
         "result": result.model_dump(mode="json"), "provenance": provenance,
         "latency": latency, "answerability_groups": groups,
     }
+    recoveries = [
+        query.trace.recovery for query in result.queries
+        if query.trace is not None and query.trace.recovery is not None
+    ]
+    if recoveries:
+        payload["recovery_summary"] = {
+            "traced_queries": len(recoveries),
+            "attempted_queries": sum(bool(trace.attempts) for trace in recoveries),
+            "unresolved_queries": sum(bool(trace.unresolved_reasons) for trace in recoveries),
+            "attempts_by_outcome": {
+                outcome: sum(attempt.outcome == outcome for trace in recoveries
+                             for attempt in trace.attempts)
+                for outcome in ("accepted", "rejected", "failed")
+            },
+        }
     (directory / "result.json").write_bytes(canonical_bytes(payload))
     metric_names = sorted(result.aggregate_metrics)
     with (directory / "queries.csv").open("w", newline="", encoding="utf-8") as stream:

@@ -3,16 +3,29 @@ from __future__ import annotations
 
 import math
 import re
+from copy import deepcopy
 from statistics import mean
 from time import perf_counter, process_time
 from typing import Literal
 
 from pydantic import ConfigDict, Field, model_validator
 
+from src.retrieval.context import lexical_coverage
 from src.retrieval.fusion import reciprocal_rank_fusion
 from src.retrieval.hybrid_search import HybridSearcher, HybridSearchResponse
+from src.retrieval.recovery import (
+    RecoveryConfig,
+    evidence_improved,
+    evidence_state,
+    query_fingerprint,
+    reformulations,
+    technical_identifiers,
+    within_deadline,
+)
 from src.retrieval.tracing import (
     AdaptiveRouting,
+    RecoveryAttempt,
+    RecoveryTrace,
     RetrievalTrace,
     RoutingDecision,
     RoutingResources,
@@ -33,7 +46,7 @@ def analyze_query(query: str) -> QueryAnalysis:
     if not isinstance(query, str) or not query.strip():
         raise ValueError("query must be a nonempty string")
     words = re.findall(r"\w+", query)
-    identifiers = re.findall(r"\b\w+(?:[._]\w+)+\b|\b[A-Z][a-z]+[A-Z]\w*\b", query)
+    identifiers = technical_identifiers(query, quoted=False)
     labels = set()
     if re.search(r"traceback|exception|\berror\b|\bfailed\b|\b[45]\d\d\b", query, re.I):
         labels.add("error")
@@ -62,7 +75,7 @@ class AdaptiveConfig(TraceModel):
     candidate_limit: int = Field(default=50, ge=1, le=1000)
     rerank_limit: int = Field(default=30, ge=1, le=1000)
     max_total_candidates: int = Field(default=100, ge=1, le=2000)
-    max_stage_calls: int = Field(default=3, ge=1, le=3)
+    max_stage_calls: int = Field(default=3, ge=1, le=7)
     min_candidates: int = Field(default=3, ge=1)
     min_lexical_coverage: float = Field(default=.2, ge=0, le=1)
     disagreement_threshold: float = Field(default=.25, ge=0, le=1)
@@ -70,13 +83,15 @@ class AdaptiveConfig(TraceModel):
     escalate: bool = True
     selective_reranking: bool = True
     failure_fallback: bool = True
+    recovery: RecoveryConfig | None = None
 
     @model_validator(mode="after")
     def coherent(self):
         if (set(self.category_routes) != set(PRIORITY)
                 or self.initial_limit > self.candidate_limit
                 or self.candidate_limit > self.max_total_candidates
-                or self.rerank_limit > self.max_total_candidates):
+                or self.rerank_limit > self.max_total_candidates
+                or (self.recovery is None and self.max_stage_calls > 3)):
             raise ValueError("inconsistent routing categories or candidate budgets")
         return self
 
@@ -86,8 +101,6 @@ class AdaptiveRetrievalError(RuntimeError):
 
 
 def retrieval_signals(query: str, rankings: dict[str, list[dict]], results: list[dict]) -> dict:
-    terms = set(re.findall(r"\w+", query.lower())) - {"a", "an", "the", "is", "how", "what"}
-    words = set(re.findall(r"\w+", " ".join(r["text"] for r in results).lower()))
     distributions = {}
     for stage, rows in rankings.items():
         values = [float(row["score"]) for row in rows]
@@ -103,7 +116,7 @@ def retrieval_signals(query: str, rankings: dict[str, list[dict]], results: list
         "candidate_overlap": len(shared)/len(union) if comparable and union else None,
         "ranking_agreement": mean(1-abs(a[k]-b[k])/max(len(a), len(b), 1)
                                   for k in shared) if comparable and shared else None,
-        "lexical_evidence_coverage": len(terms & words)/len(terms) if terms else None,
+        "lexical_evidence_coverage": lexical_coverage(query, results),
         "candidate_count": len(results), "empty_evidence": not results,
         "score_flat": any(len(rows) > 1 and len({r["score"] for r in rows}) == 1
                           for rows in rankings.values()),
@@ -123,48 +136,68 @@ class AdaptiveSearcher:
         self.last_routing = None
         if top_k <= 0:
             raise ValueError("top_k must be positive")
-        analysis, config = analyze_query(query), self.config
         started, cpu = perf_counter(), process_time()
+        config = self.config
+        recovery = config.recovery
+        if recovery is not None and isinstance(query, str) and len(query) > 10_000:
+            raise ValueError("recovery query exceeds the character limit")
+        analysis = analyze_query(query)
+        deadline = started + recovery.latency_budget_ms / 1000 if recovery is not None else None
         rankings, timings, decisions = {}, {}, []
-        calls, candidate_count, reranked_count = 0, 0, 0
+        calls, candidate_count, requested_count, reranked_count = 0, 0, 0, 0
         failed, attempted = set(), set()
+        seen_queries: set[tuple[str, str]] = set()
+
+        def run_call(operation):
+            return operation() if deadline is None else within_deadline(operation, deadline)
 
         def decision(action, reason, stage=None):
             decisions.append(RoutingDecision(action=action, reason=reason, stage=stage))
 
-        def validate(rows):
+        def validate(rows, against=()):
             ids = [r["chunk_id"] for r in rows]
             if (len(ids) != len(set(ids)) or any(not isinstance(key, str) or not key for key in ids)
                     or any(not isinstance(r.get("text"), str) or not r["text"].strip()
                            or not isinstance(r.get("doc_id"), str) or not r["doc_id"]
                            or not math.isfinite(float(r["score"])) for r in rows)):
                 raise ValueError("invalid candidate records")
+            existing = {row["chunk_id"]: row for row in against}
+            if any(row["chunk_id"] in existing and (
+                row["doc_id"] != existing[row["chunk_id"]]["doc_id"]
+                or row["text"] != existing[row["chunk_id"]]["text"]
+            ) for row in rows):
+                raise ValueError("retrievers disagree on candidate identity/content")
 
         def retrieve(stage, limit):
-            nonlocal calls, candidate_count
+            nonlocal calls, candidate_count, requested_count
             if stage in attempted:
                 return
-            remaining = config.max_total_candidates-candidate_count
+            remaining = config.max_total_candidates - (
+                requested_count if recovery is not None else candidate_count
+            )
+            if deadline is not None and perf_counter() >= deadline:
+                decision("budget", "latency_deadline", stage)
+                return
             if calls >= config.max_stage_calls or remaining <= 0:
                 decision("budget", "retrieval_call_or_candidate_budget", stage)
                 return
             attempted.add(stage)
+            if recovery is not None:
+                seen_queries.add((stage, query_fingerprint(query)))
             calls += 1
             limit = min(limit, remaining)
+            requested_count += limit
             mark = perf_counter()
             try:
-                rows = HybridSearcher._metadata(self.searchers[stage].search(query, limit))
+                if self.searchers[stage] is None:
+                    raise RuntimeError("retriever unavailable")
+                rows = run_call(
+                    lambda: HybridSearcher._metadata(self.searchers[stage].search(query, limit))
+                )
                 candidate_count += len(rows)
                 if len(rows) > limit:
                     raise ValueError("backend exceeded candidate budget")
-                validate(rows)
-                existing = {row["chunk_id"]: row
-                            for ranking in rankings.values() for row in ranking}
-                if any(row["chunk_id"] in existing and (
-                    row["doc_id"] != existing[row["chunk_id"]]["doc_id"]
-                    or row["text"] != existing[row["chunk_id"]]["text"]
-                ) for row in rows):
-                    raise ValueError("retrievers disagree on candidate identity/content")
+                validate(rows, (row for ranking in rankings.values() for row in ranking))
                 rankings[stage] = rows
                 if trace is not None:
                     trace.record(stage, rows, (perf_counter()-mark)*1000)
@@ -209,14 +242,21 @@ class AdaptiveSearcher:
         rerank = route == "reranked" or (config.selective_reranking and (
             weak or "ambiguous" in analysis.labels or "code" in analysis.labels
             or (overlap is not None and overlap < config.disagreement_threshold)))
+        if (recovery is not None and rerank and calls == config.max_stage_calls - 1
+                and evidence_state(query, results[:top_k], recovery, weak=weak)["reasons"]):
+            decision("skip", "reserve_recovery_call", "cross_encoder")
+            rerank = False
         if rerank and results and self.reranker is not None:
-            if calls < config.max_stage_calls:
+            if deadline is not None and perf_counter() >= deadline:
+                decision("budget", "latency_deadline", "cross_encoder")
+            elif calls < config.max_stage_calls:
                 pool = results[:config.rerank_limit]
                 calls += 1
                 reranked_count = len(pool)
                 mark = perf_counter()
                 try:
-                    ranked = self.reranker.rerank(query, pool)
+                    inputs = deepcopy(pool) if recovery is not None else pool
+                    ranked = run_call(lambda: self.reranker.rerank(query, inputs))
                     validate(ranked)
                     original = {row["chunk_id"]: row for row in pool}
                     if (set(original) != {row["chunk_id"] for row in ranked}
@@ -224,6 +264,9 @@ class AdaptiveSearcher:
                                    or row.get("doc_id") != original[row["chunk_id"]].get("doc_id")
                                    for row in ranked)):
                         raise ValueError("reranker changed candidate identity/content")
+                    if recovery is not None:
+                        ranked = [{**original[row["chunk_id"]], "score": row["score"]}
+                                  for row in ranked]
                     decision("rerank", "policy_or_evidence_disagreement", "cross_encoder")
                     if trace is not None:
                         trace.record("cross_encoder", ranked, (perf_counter()-mark)*1000,
@@ -237,13 +280,126 @@ class AdaptiveSearcher:
                 decision("budget", "reranking_call_budget", "cross_encoder")
         elif rerank and results:
             decision("fallback", "reranker_unavailable", "cross_encoder")
-        decision("stop", "policy_complete" if rankings else "all_retrieval_stages_failed")
+
+        recovery_trace = None
+        recovered = False
+        if recovery is not None:
+            mark = perf_counter()
+            current = evidence_state(
+                query, results[:top_k], recovery,
+                weak=insufficient(retrieval_signals(query, rankings, results[:top_k]),
+                                  min(config.min_candidates, top_k)),
+            )
+            initial_failures = list(current["reasons"])
+            initial_coverage = current["lexical_coverage"]
+            attempt_log: list[RecoveryAttempt] = []
+            stop = "evidence_proxy_met" if not initial_failures else "no_novel_query_or_strategy"
+            for kind, proposal in reformulations(query, current) if initial_failures else []:
+                if kind == "identifiers" or current["missing"]:
+                    preferred = ("bm25", "dense")
+                else:
+                    preferred = sorted(
+                        ("dense", "bm25"),
+                        key=lambda stage: lexical_coverage(proposal, rankings.get(stage, [])) or 0,
+                    )
+                for stage in preferred:
+                    fingerprint = query_fingerprint(proposal)
+                    if (stage, fingerprint) in seen_queries or stage in failed:
+                        continue
+                    if self.searchers[stage] is None:
+                        continue
+                    remaining = config.max_total_candidates - requested_count
+                    if perf_counter() >= deadline:
+                        stop = "latency_budget"
+                        break
+                    if calls >= config.max_stage_calls or remaining <= 0:
+                        stop = "call_or_candidate_budget"
+                        break
+                    if len(attempt_log) >= recovery.max_attempts:
+                        stop = "attempt_budget"
+                        break
+                    seen_queries.add((stage, fingerprint))
+                    limit = min(recovery.per_attempt_candidates, config.candidate_limit, remaining)
+                    calls += 1
+                    requested_count += limit
+                    attempt_start = perf_counter()
+                    returned, outcome, reason = 0, "rejected", "no_evidence_improvement"
+                    try:
+                        rows = run_call(lambda: HybridSearcher._metadata(
+                            self.searchers[stage].search(proposal, limit)
+                        ))
+                        returned = len(rows)
+                        candidate_count += returned
+                        if returned > limit:
+                            raise ValueError("backend exceeded candidate budget")
+                        validate(rows, results)
+                        merged = reciprocal_rank_fusion([results, rows], config.rrf_k)
+                        for variant, proposed in (("fused", merged), ("alternative", rows)):
+                            top = proposed[:top_k]
+                            proposed_state = evidence_state(
+                                query, top, recovery,
+                                weak=insufficient(retrieval_signals(query, rankings, top),
+                                                  min(config.min_candidates, top_k)),
+                            )
+                            # A narrower list cannot resolve contradictory evidence already seen.
+                            if current["conflicts"]:
+                                proposed_state["conflicts"] = sorted(
+                                    set(current["conflicts"]) | set(proposed_state["conflicts"])
+                                )
+                                if "conflicting_identifier_values" not in proposed_state["reasons"]:
+                                    proposed_state["reasons"].append("conflicting_identifier_values")
+                            if perf_counter() >= deadline:
+                                stop = reason = "latency_budget"
+                                break
+                            if evidence_improved(current, proposed_state):
+                                results, current, recovered = proposed, proposed_state, True
+                                outcome, reason = "accepted", f"original_query_{variant}_improved"
+                                break
+                        if trace is not None:
+                            trace.record(f"recovery_{len(attempt_log)+1}_{stage}", rows,
+                                         (perf_counter()-attempt_start)*1000)
+                    except Exception as error:
+                        failed.add(stage)
+                        outcome, reason = "failed", type(error).__name__
+                        if perf_counter() >= deadline:
+                            stop = "latency_budget"
+                    attempt_log.append(RecoveryAttempt(
+                        reformulation=kind, query_fingerprint=fingerprint, strategy=stage,
+                        outcome=outcome, reason=reason, requested_candidates=limit,
+                        returned_candidates=returned,
+                        latency_ms=(perf_counter()-attempt_start)*1000,
+                    ))
+                    decision("recovery_" + outcome, reason, stage)
+                    if not current["reasons"]:
+                        stop = "evidence_proxy_met"
+                    if stop != "no_novel_query_or_strategy":
+                        break
+                if stop != "no_novel_query_or_strategy":
+                    break
+            if current["reasons"] and perf_counter() >= deadline:
+                stop = "latency_budget"
+            recovery_trace = RecoveryTrace(
+                initial_failures=initial_failures, unresolved_reasons=current["reasons"],
+                initial_lexical_coverage=initial_coverage,
+                final_lexical_coverage=current["lexical_coverage"],
+                attempts=attempt_log, stop_reason=stop,
+            )
+            timings["recovery"] = (perf_counter()-mark)*1000
+            if trace is not None and recovered:
+                trace.record("recovery_selected", results[:top_k], timings["recovery"])
+
+        final_reason = "policy_complete" if rankings or recovered else "all_retrieval_stages_failed"
+        decision("stop", final_reason)
         signals = retrieval_signals(query, rankings, results[:top_k])
         signals["query_word_count"] = analysis.word_count
         signals["query_identifier_count"] = analysis.identifier_count
         signals["initial_evidence_insufficient"] = initial_weak
         signals["potentially_insufficient"] = insufficient(
             signals, min(config.min_candidates, top_k)) or not results
+        if recovery_trace is not None:
+            signals["unresolved_evidence"] = bool(recovery_trace.unresolved_reasons)
+            signals["potentially_insufficient"] = signals["unresolved_evidence"]
+            signals["requested_candidates"] = requested_count
         routing = AdaptiveRouting(labels=analysis.labels, configuration=config.model_dump(),
                                   signals=signals, decisions=decisions, resources=RoutingResources(
                                       stage_calls=calls, candidate_count=candidate_count,
@@ -252,10 +408,11 @@ class AdaptiveSearcher:
                                       cpu_ms=(process_time()-cpu)*1000))
         self.last_routing = routing
         if trace is not None:
-            trace.schema_version = "1.2"
+            trace.schema_version = "1.3" if recovery_trace is not None else "1.2"
             trace.routing = routing
+            trace.recovery = recovery_trace
             trace.reject(results[top_k:], "adaptive", "top_k")
-        if not rankings:
+        if not rankings and not recovered:
             raise AdaptiveRetrievalError("All adaptive retrieval stages failed or unavailable")
         timings["total"] = (perf_counter()-started)*1000
         return HybridSearchResponse(results[:top_k], timings)

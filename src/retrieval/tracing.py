@@ -73,13 +73,35 @@ class AdaptiveRouting(TraceModel):
     resources: RoutingResources
 
 
+class RecoveryAttempt(TraceModel):
+    reformulation: Literal["original", "clause", "identifiers", "keywords"]
+    query_fingerprint: str
+    strategy: Literal["bm25", "dense"]
+    outcome: Literal["accepted", "rejected", "failed"]
+    reason: str
+    requested_candidates: int = Field(ge=1)
+    returned_candidates: int = Field(ge=0)
+    latency_ms: float = Field(ge=0)
+
+
+class RecoveryTrace(TraceModel):
+    schema_version: Literal["1.0"] = "1.0"
+    initial_failures: list[str]
+    initial_lexical_coverage: float | None = Field(default=None, ge=0, le=1)
+    final_lexical_coverage: float | None = Field(default=None, ge=0, le=1)
+    unresolved_reasons: list[str]
+    attempts: list[RecoveryAttempt]
+    stop_reason: str
+
+
 class RetrievalTrace(TraceModel):
-    schema_version: Literal["1.0", "1.1", "1.2"] = "1.0"
+    schema_version: Literal["1.0", "1.1", "1.2", "1.3"] = "1.0"
     configuration: dict[str, Any] = Field(default_factory=dict)
     stages: list[TraceStage] = Field(default_factory=list)
     rejections: list[CandidateRejection] = Field(default_factory=list)
     context_selection: ContextSelection | None = None
     routing: AdaptiveRouting | None = None
+    recovery: RecoveryTrace | None = None
 
     @model_serializer(mode="wrap")
     def serialize_trace(self, handler):
@@ -88,6 +110,8 @@ class RetrievalTrace(TraceModel):
             result.pop("context_selection", None)
         if self.routing is None:
             result.pop("routing", None)
+        if self.recovery is None:
+            result.pop("recovery", None)
         return result
 
     def record(self, name: str, rows: list[dict], latency_ms: float,

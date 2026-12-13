@@ -28,6 +28,19 @@ class ContextResult:
     selection: ContextSelection
 
 
+def lexical_matches(question: str, passages: list[dict]) -> tuple[set[str], set[str]]:
+    """Return the supplied query terms and their matches in passage text."""
+    terms = set(re.findall(r"\w+", question.lower())) - {"a", "an", "the", "is", "how", "what"}
+    words = set(re.findall(r"\w+", " ".join(row["text"] for row in passages).lower()))
+    return terms, terms & words
+
+
+def lexical_coverage(question: str, passages: list[dict]) -> float | None:
+    """Measure query word coverage without interpreting it as factual support."""
+    terms, matched = lexical_matches(question, passages)
+    return len(matched) / len(terms) if terms else None
+
+
 def assemble_context(question: str, candidates: list[dict], *,
                      config: ContextConfig | None = None, parents: list[dict] | None = None,
                      source_texts: dict[str, str] | None = None,
@@ -123,9 +136,7 @@ def assemble_context(question: str, candidates: list[dict], *,
                          "token_count": count_tokens(heading_text(chosen))})
         decisions.append(ContextDecision(chunk_id=key, action="selected", reason="relevance_budget",
                                          selected_id=chosen["chunk_id"]))
-    terms = set(re.findall(r"\w+", question.lower())) - {"a", "an", "the", "is", "how", "what"}
-    words = set(re.findall(r"\w+", " ".join(c["text"] for c in selected).lower()))
-    lexical = len(terms & words)/len(terms) if terms else None
+    lexical = lexical_coverage(question, selected)
     missing_parent = config.expand_parents and any(
         c.get("parent_id") and c["parent_id"] not in parent_map for c in candidates)
     fragments = any(c.get("split_reason") for c in selected)
@@ -146,6 +157,7 @@ def assemble_context(question: str, candidates: list[dict], *,
     selection = ContextSelection(token_budget=config.token_budget, token_count=used,
                                  decisions=decisions, signals=signals, configuration=asdict(config))
     if trace is not None:
-        trace.schema_version = "1.2" if trace.routing is not None else "1.1"
+        if trace.routing is None:
+            trace.schema_version = "1.1"
         trace.context_selection = selection
     return ContextResult(selected, selection)
