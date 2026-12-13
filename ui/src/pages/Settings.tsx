@@ -1,3 +1,4 @@
+import Capabilities from '../components/research/Capabilities'
 import { useEffect, useState } from 'react'
 import { Info, Server, Code2, ExternalLink } from 'lucide-react'
 
@@ -161,6 +162,7 @@ export default function Settings() {
           ))}
         </div>
       </section>
+      <Capabilities settings />
     </div>
   )
 }

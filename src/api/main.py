@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from src.api.diagnostics import DiagnosticsRequest, DiagnosticsResponse, diagnose
+from src.api.evaluation_lab import router as evaluation_router
 from src.api.schemas import (
     AskRequest,
     AskResponse,
@@ -1010,3 +1011,5 @@ def ask_verified(payload: VerifiedAskRequest, request: Request) -> VerifiedAnswe
 
 
 app.include_router(make_router(lambda: _get_registry(), lambda: _get_llm_provider()))
+
+app.include_router(evaluation_router)

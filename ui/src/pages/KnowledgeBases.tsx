@@ -1,3 +1,4 @@
+import SnapshotManager from '../components/research/SnapshotManager'
 
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -354,6 +355,7 @@ export default function KnowledgeBases() {
           </div>
         )}
       </div>
+      <SnapshotManager bases={knowledgeBases} />
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import Capabilities from '../components/research/Capabilities'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -200,6 +201,7 @@ export default function Dashboard() {
           questions with AI-powered answers and source citations.
         </p>
       </div>
+      <Capabilities />
     </div>
   )
 }
