@@ -190,5 +190,6 @@ def record_resources(trace, embedder=None, reranker=None) -> None:
         if runtime is not None:
             reports[name] = runtime.snapshot()
     if reports:
-        trace.schema_version = "1.4"
+        if trace.schema_version != "1.5":
+            trace.schema_version = "1.4"
         trace.inference_resources = reports

@@ -313,8 +313,8 @@ def test_opt_in_context_and_union_evidence_exports_without_replacing_v1(syntheti
     assert result["config"]["retrieval"]["parameters"]["context_enabled"] is True
 
 
-@pytest.mark.parametrize("recovery", [False, True])
-def test_adaptive_strategy_exports_routing_and_policy_with_fixture_retrievers(synthetic, recovery):
+@pytest.mark.parametrize("feature", ["plain", "recovery", "selective"])
+def test_adaptive_strategy_exports_routing_and_policy_with_fixture_retrievers(synthetic, feature):
     from src.retrieval.adaptive import AdaptiveConfig, AdaptiveSearcher
     from src.retrieval.tracing import RetrievalTrace
 
@@ -330,7 +330,10 @@ def test_adaptive_strategy_exports_routing_and_policy_with_fixture_retrievers(sy
             return result.results, result.timings_ms
 
     root, spec, benchmark, _, output, _ = synthetic
-    policy = AdaptiveConfig.model_validate({"recovery": {}}) if recovery else None
+    recovery = feature == "recovery"
+    policy = (AdaptiveConfig.model_validate({"recovery": {}}) if recovery else
+              AdaptiveConfig.model_validate({"reranking_policy": {}})
+              if feature == "selective" else None)
     directory = runner.run(root, benchmark, "adaptive", spec=spec, output_root=output,
                            backend_factory=AdaptiveFixture, trace=True, adaptive_config=policy)
     payload = json.loads((directory / "result.json").read_bytes())
@@ -344,6 +347,10 @@ def test_adaptive_strategy_exports_routing_and_policy_with_fixture_retrievers(sy
         assert trace["recovery"]["schema_version"] == "1.0"
         assert payload["provenance"]["adaptive_policy"]["recovery"]["max_attempts"] == 2
         assert payload["recovery_summary"]["traced_queries"] == 3
+    elif feature == "selective":
+        assert trace["schema_version"] == "1.5"
+        assert payload["reranking_usage"]["traced_queries"] == 3
+        assert payload["reranking_usage"]["outcomes"]["bypass"] == 3
     else:
         assert trace["schema_version"] == "1.2" and "recovery" not in trace
 

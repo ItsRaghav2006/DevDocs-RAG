@@ -15,6 +15,7 @@ from src.retrieval.fusion import reciprocal_rank_fusion
 from src.retrieval.hybrid_search import HybridSearcher, HybridSearchResponse
 from src.retrieval.recovery import (
     RecoveryConfig,
+    RecoveryDeadlineExceeded,
     evidence_improved,
     evidence_state,
     query_fingerprint,
@@ -23,6 +24,12 @@ from src.retrieval.recovery import (
     within_deadline,
 )
 from src.retrieval.resources import record_resources
+from src.retrieval.selective_reranking import (
+    SelectiveRerankingConfig,
+    candidate_budget,
+    harmful_reranking,
+    ranking_margins,
+)
 from src.retrieval.tracing import (
     AdaptiveRouting,
     RecoveryAttempt,
@@ -30,6 +37,7 @@ from src.retrieval.tracing import (
     RetrievalTrace,
     RoutingDecision,
     RoutingResources,
+    SelectiveRerankingTrace,
     TraceModel,
 )
 
@@ -85,6 +93,7 @@ class AdaptiveConfig(TraceModel):
     selective_reranking: bool = True
     failure_fallback: bool = True
     recovery: RecoveryConfig | None = None
+    reranking_policy: SelectiveRerankingConfig | None = None
 
     @model_validator(mode="after")
     def coherent(self):
@@ -149,8 +158,12 @@ class AdaptiveSearcher:
         failed, attempted = set(), set()
         seen_queries: set[tuple[str, str]] = set()
 
-        def run_call(operation):
-            return operation() if deadline is None else within_deadline(operation, deadline)
+        def run_call(operation, call_deadline=None):
+            effective = deadline
+            if call_deadline is not None:
+                effective = (min(effective, call_deadline)
+                             if effective is not None else call_deadline)
+            return operation() if effective is None else within_deadline(operation, effective)
 
         def decision(action, reason, stage=None):
             decisions.append(RoutingDecision(action=action, reason=reason, stage=stage))
@@ -243,21 +256,84 @@ class AdaptiveSearcher:
         rerank = route == "reranked" or (config.selective_reranking and (
             weak or "ambiguous" in analysis.labels or "code" in analysis.labels
             or (overlap is not None and overlap < config.disagreement_threshold)))
+        smart = config.reranking_policy
+        smart_report = None
+        smart_started = perf_counter()
+        smart_deadline = smart_started + smart.latency_budget_ms / 1000 if smart else None
+        pool_limit = config.rerank_limit
+        if smart is not None:
+            pool_limit, reason, detail = candidate_budget(
+                query, analysis.labels, rankings, results, signals, top_k,
+                config.rerank_limit, smart
+            )
+            rerank = pool_limit > 0
+            smart_report = SelectiveRerankingTrace(
+                outcome="bypass", reason=reason, candidate_budget=pool_limit, signals=detail
+            )
+            decision("selective_rerank_plan", reason, "cross_encoder")
         if (recovery is not None and rerank and calls == config.max_stage_calls - 1
                 and evidence_state(query, results[:top_k], recovery, weak=weak)["reasons"]):
             decision("skip", "reserve_recovery_call", "cross_encoder")
             rerank = False
+            if smart_report is not None:
+                smart_report.reason = "reserve_recovery_call"
         if rerank and results and self.reranker is not None:
             if deadline is not None and perf_counter() >= deadline:
                 decision("budget", "latency_deadline", "cross_encoder")
+                if smart_report is not None:
+                    smart_report.reason = "latency_deadline"
             elif calls < config.max_stage_calls:
-                pool = results[:config.rerank_limit]
-                calls += 1
-                reranked_count = len(pool)
+                pool = results[:pool_limit]
                 mark = perf_counter()
                 try:
-                    inputs = deepcopy(pool) if recovery is not None else pool
-                    ranked = run_call(lambda: self.reranker.rerank(query, inputs))
+                    if smart is not None:
+                        runtime = getattr(self.reranker, "resources", None)
+                        if runtime is not None:
+                            consumption = runtime.snapshot()["consumption"]
+                            if consumption["active"] >= runtime.config.max_concurrency:
+                                raise ValueError("inference_capacity_occupied")
+                        if not hasattr(self.reranker, "inspect_lengths"):
+                            raise ValueError("tokenizer_diagnostics_unavailable")
+                        inspect_started = perf_counter()
+                        lengths = run_call(
+                            lambda: self.reranker.inspect_lengths(query, deepcopy(pool)),
+                            smart_deadline,
+                        )
+                        timings["tokenizer_diagnostics"] = (perf_counter()-inspect_started)*1000
+                        if [entry.chunk_id for entry in lengths] != [r["chunk_id"] for r in pool]:
+                            raise ValueError("tokenizer_candidate_identity_mismatch")
+                        smart_report.lengths = lengths
+                        if any(entry.pair_tokens is None or entry.would_truncate is None
+                               or entry.model_limit is None
+                               for entry in lengths):
+                            raise ValueError("tokenizer_limit_unknown")
+                        if any(entry.would_truncate != (entry.pair_tokens > entry.model_limit)
+                               for entry in lengths):
+                            raise ValueError("tokenizer_diagnostics_inconsistent")
+                        kept, total = 0, 0
+                        for entry in lengths:
+                            if (entry.pair_tokens > smart.max_pair_tokens
+                                    or total + entry.pair_tokens > smart.total_pair_tokens):
+                                break
+                            kept += 1
+                            total += entry.pair_tokens
+                        minimum = max(min(top_k, len(results)),
+                                      min(smart.min_candidates, len(results)))
+                        if kept < minimum:
+                            raise ValueError("candidate_or_token_budget")
+                        if sum(entry.would_truncate for entry in lengths[:kept]) / kept > (
+                            smart.max_truncated_fraction
+                        ):
+                            raise ValueError("tokenizer_truncation_risk")
+                        pool = pool[:kept]
+                        smart_report.candidate_budget = kept
+                        smart_report.signals["selected_pair_tokens"] = total
+                    calls += 1
+                    reranked_count = len(pool)
+                    if smart_report is not None:
+                        smart_report.attempted = True
+                    inputs = deepcopy(pool) if recovery is not None or smart is not None else pool
+                    ranked = run_call(lambda: self.reranker.rerank(query, inputs), smart_deadline)
                     validate(ranked)
                     original = {row["chunk_id"]: row for row in pool}
                     if (set(original) != {row["chunk_id"] for row in ranked}
@@ -265,22 +341,59 @@ class AdaptiveSearcher:
                                    or row.get("doc_id") != original[row["chunk_id"]].get("doc_id")
                                    for row in ranked)):
                         raise ValueError("reranker changed candidate identity/content")
-                    if recovery is not None:
+                    if recovery is not None or smart is not None:
                         ranked = [{**original[row["chunk_id"]], "score": row["score"]}
                                   for row in ranked]
-                    decision("rerank", "policy_or_evidence_disagreement", "cross_encoder")
                     if trace is not None:
                         trace.record("cross_encoder", ranked, (perf_counter()-mark)*1000,
                                      previous=pool)
-                        trace.reject(results[config.rerank_limit:], "rrf", "rerank_limit")
-                    results = ranked
+                    harm = (harmful_reranking(query, results, ranked, top_k, smart)
+                            if smart else None)
+                    if smart_report is not None:
+                        smart_report.signals["reranked_relative_margin"] = ranking_margins(
+                            {"cross_encoder": ranked}
+                        )["cross_encoder"]
+                        acceptance_deadline = (min(smart_deadline, deadline)
+                                               if deadline is not None else smart_deadline)
+                        if perf_counter() >= acceptance_deadline:
+                            raise RecoveryDeadlineExceeded
+                    if harm is not None:
+                        decision("fallback", harm, "cross_encoder")
+                        smart_report.outcome, smart_report.reason = "fallback", harm
+                    else:
+                        decision("rerank", "policy_or_evidence_disagreement", "cross_encoder")
+                        if trace is not None:
+                            trace.reject(results[len(pool):], "rrf", "rerank_limit")
+                        results = ranked
+                        if smart_report is not None:
+                            smart_report.outcome = "accepted"
+                            smart_report.reason = "safeguards_passed"
                 except Exception as error:
-                    decision("fallback", type(error).__name__, "cross_encoder")
+                    if isinstance(error, ValueError) and smart_report is not None:
+                        known = {
+                            "inference_capacity_occupied", "tokenizer_diagnostics_unavailable",
+                            "tokenizer_candidate_identity_mismatch", "tokenizer_limit_unknown",
+                            "tokenizer_diagnostics_inconsistent",
+                            "candidate_or_token_budget", "tokenizer_truncation_risk",
+                        }
+                        reason = str(error) if str(error) in known else type(error).__name__
+                    else:
+                        reason = type(error).__name__
+                    decision("fallback", reason, "cross_encoder")
+                    if smart_report is not None:
+                        smart_report.outcome = "fallback" if smart_report.attempted else "bypass"
+                        smart_report.reason = reason
                 timings["rerank"] = (perf_counter()-mark)*1000
             else:
                 decision("budget", "reranking_call_budget", "cross_encoder")
+                if smart_report is not None:
+                    smart_report.reason = "reranking_call_budget"
         elif rerank and results:
             decision("fallback", "reranker_unavailable", "cross_encoder")
+            if smart_report is not None:
+                smart_report.reason = "reranker_unavailable"
+        if smart_report is not None:
+            smart_report.latency_ms = (perf_counter()-smart_started)*1000
 
         recovery_trace = None
         recovered = False
@@ -410,6 +523,9 @@ class AdaptiveSearcher:
         self.last_routing = routing
         if trace is not None:
             trace.schema_version = "1.3" if recovery_trace is not None else "1.2"
+            if smart_report is not None:
+                trace.schema_version = "1.5"
+                trace.selective_reranking = smart_report
             trace.routing = routing
             trace.recovery = recovery_trace
             trace.reject(results[top_k:], "adaptive", "top_k")

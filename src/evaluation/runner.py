@@ -207,6 +207,15 @@ def export_run(directory: Path, result: ExperimentResult, provenance: dict, data
                 for outcome in ("accepted", "rejected", "failed")
             },
         }
+    reranking = [query.trace.selective_reranking for query in result.queries
+                 if query.trace is not None and query.trace.selective_reranking is not None]
+    if reranking:
+        payload["reranking_usage"] = {
+            "traced_queries": len(reranking),
+            "attempted_queries": sum(item.attempted for item in reranking),
+            "outcomes": {outcome: sum(item.outcome == outcome for item in reranking)
+                         for outcome in ("bypass", "accepted", "fallback")},
+        }
     (directory / "result.json").write_bytes(canonical_bytes(payload))
     metric_names = sorted(result.aggregate_metrics)
     with (directory / "queries.csv").open("w", newline="", encoding="utf-8") as stream:
@@ -323,6 +332,7 @@ def run(
             if strategy != "adaptive":
                 raise ValueError("adaptive policy requires the adaptive strategy")
             backend.adaptive_config = adaptive_config
+            backend.adaptive_top_k = max(k_values)
     except Exception as exc:
         (directory / "build-failure.json").write_bytes(canonical_bytes({
             "failure": f"{type(exc).__name__}: {exc}", "git": git,

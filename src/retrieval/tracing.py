@@ -94,8 +94,26 @@ class RecoveryTrace(TraceModel):
     stop_reason: str
 
 
+class CandidateLength(TraceModel):
+    chunk_id: str
+    pair_tokens: int | None = Field(default=None, ge=0)
+    model_limit: int | None = Field(default=None, ge=1)
+    would_truncate: bool | None = None
+
+
+class SelectiveRerankingTrace(TraceModel):
+    schema_version: Literal["1.0"] = "1.0"
+    outcome: Literal["bypass", "accepted", "fallback"]
+    reason: str
+    candidate_budget: int = Field(ge=0)
+    attempted: bool = False
+    latency_ms: float = Field(default=0, ge=0)
+    signals: dict[str, Any] = Field(default_factory=dict)
+    lengths: list[CandidateLength] = Field(default_factory=list)
+
+
 class RetrievalTrace(TraceModel):
-    schema_version: Literal["1.0", "1.1", "1.2", "1.3", "1.4"] = "1.0"
+    schema_version: Literal["1.0", "1.1", "1.2", "1.3", "1.4", "1.5"] = "1.0"
     configuration: dict[str, Any] = Field(default_factory=dict)
     stages: list[TraceStage] = Field(default_factory=list)
     rejections: list[CandidateRejection] = Field(default_factory=list)
@@ -103,6 +121,7 @@ class RetrievalTrace(TraceModel):
     routing: AdaptiveRouting | None = None
     recovery: RecoveryTrace | None = None
     inference_resources: dict[str, Any] | None = None
+    selective_reranking: SelectiveRerankingTrace | None = None
 
     @model_serializer(mode="wrap")
     def serialize_trace(self, handler):
@@ -115,6 +134,8 @@ class RetrievalTrace(TraceModel):
             result.pop("recovery", None)
         if self.inference_resources is None:
             result.pop("inference_resources", None)
+        if self.selective_reranking is None:
+            result.pop("selective_reranking", None)
         return result
 
     def record(self, name: str, rows: list[dict], latency_ms: float,
