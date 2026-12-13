@@ -1,5 +1,26 @@
 # DevDocs-RAG
 
+## v1.1.0 development preview
+
+This branch previews the Evaluation Lab, retrieval diagnostics, versioned source
+snapshots, and optional answer verification and correction. It is intended for
+local research and demonstrations. The included FastAPI comparison uses a
+provisional, AI-assisted development set and supports comparisons within that run.
+Adaptive experiments, benchmark execution, and sandboxed Python verification run
+offline. See the [preview setup](docs/evaluation-lab.md) and
+[third-party notices](docs/third-party-notices.md).
+
+After building the current branch, start Compose with the optional read-only
+Lab summary mount. The frontend's **Evaluation Lab** page opens the bundled
+aggregate report without model inference or a corpus download.
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.lab.yml up -d api
+```
+
+The local API can also load the bundled summary by setting
+`DEVDOCS_LAB_DIR=benchmarks/lab-preview` in its environment before starting Uvicorn.
+
 Research corpus acquisition and provenance for offline evaluation are documented in
 [docs/research-corpus.md](docs/research-corpus.md).
 The provisional pilot benchmark and its annotation method are documented in

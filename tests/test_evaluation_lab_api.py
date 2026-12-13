@@ -1,5 +1,6 @@
 """Read-only projection boundary and real artifact field adapters."""
 import json
+from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
@@ -71,3 +72,19 @@ def test_projection_carries_reported_numbers_and_excludes_source_content():
     }], "routing": {"decisions": [{"action": "fallback", "reason": "C:/private-folder"}]}})
     assert "private" not in json.dumps(trace)
     assert len(trace["stages"][0]["candidates"][0]["id"]) == 64
+
+
+def test_bundled_preview_passes_the_api_contract_without_local_artifacts(monkeypatch):
+    root = Path(__file__).resolve().parents[1] / "benchmarks" / "lab-preview"
+    monkeypatch.setenv("DEVDOCS_LAB_DIR", str(root))
+    app = FastAPI()
+    app.include_router(router)
+    client = TestClient(app)
+    catalog = client.get("/evaluation/experiments").json()
+    assert [report["id"] for report in catalog["experiments"]] == ["phase4e"]
+    response = client.get("/evaluation/experiments/phase4e")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["classification"] == "preliminary" and data["split"] == "dev"
+    assert len(data["strategies"]) == 7
+    assert data["traces"] == [] and all(row["queries"] == {} for row in data["strategies"])

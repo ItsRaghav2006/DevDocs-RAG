@@ -1,0 +1,6 @@
+services:
+  api:
+    environment:
+      DEVDOCS_LAB_DIR: /app/lab-preview
+    volumes:
+      - ./benchmarks/lab-preview:/app/lab-preview:ro

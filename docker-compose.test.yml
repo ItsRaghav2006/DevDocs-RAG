@@ -4,3 +4,5 @@ services:
       - ./pyproject.toml:/app/pyproject.toml:ro
       - ./src:/app/src:ro
       - ./tests:/app/tests:ro
+      - ./benchmarks:/app/benchmarks:ro
+      - ./scripts:/app/scripts:ro

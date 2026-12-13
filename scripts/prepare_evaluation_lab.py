@@ -150,6 +150,8 @@ def main() -> None:
     parser.add_argument("--research", type=Path, default=Path("data/research"))
     parser.add_argument("--output", type=Path, default=Path("data/research/lab"))
     parser.add_argument("--synthetic-execution-report", type=Path)
+    parser.add_argument("--public-preview", action="store_true",
+                        help="Publish only aggregate FastAPI development results")
     args = parser.parse_args()
     root = args.research
     plan = [
@@ -166,7 +168,18 @@ def main() -> None:
     ]
     if supplied := args.synthetic_execution_report:
         plan.append((supplied, lambda: execution(read(supplied))))
+    if args.public_preview:
+        if args.synthetic_execution_report:
+            parser.error("public preview excludes imported execution reports")
+        plan = plan[:1]
     reports = [project() for path, project in plan if path.is_file()]
+    if args.public_preview:
+        if not reports:
+            parser.error("saved Phase 4E run is required to regenerate the preview")
+        for report in reports:
+            report.traces = []
+            for row in report.strategies:
+                row.queries = {}
     args.output.mkdir(parents=True, exist_ok=False)
     for report in reports:
         data = report.model_dump_json(indent=2).encode()

@@ -22,3 +22,9 @@ diagnostics/
 ui/node_modules
 ui/dist
 .freebuff
+**/.cache
+**/huggingface_cache
+**/*.faiss
+**/*.gguf
+**/*.safetensors
+**/*.onnx

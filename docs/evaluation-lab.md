@@ -14,10 +14,31 @@ From the repository root, publish a catalog to a new directory.
 py -3.11 -m scripts.prepare_evaluation_lab
 ```
 
-The default output is the Git-ignored `data/research/lab/`. The publisher uses
+The release preview includes an aggregate-only Phase 4E report under
+`benchmarks/lab-preview/`. It includes strategy aggregates and controlled
+provenance identifiers. Per-query rows, passages, trace samples and native
+external dataset records stay local.
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.lab.yml config --quiet
+docker compose -f docker-compose.yml -f docker-compose.lab.yml up -d api
+Invoke-RestMethod http://localhost:8000/evaluation/experiments
+```
+
+For a directly launched API, point `DEVDOCS_LAB_DIR` at `benchmarks/lab-preview`.
+To regenerate the bundled aggregate from the original saved run, use a new output
+directory and compare the resulting JSON to the bundled file.
+Git preserves LF line endings for the hash-bound benchmark and report files.
+
+```powershell
+py -3.11 -m scripts.prepare_evaluation_lab --public-preview --output data/research/preview-regenerated
+git diff --no-index -- benchmarks/lab-preview/phase4e.json data/research/preview-regenerated/phase4e.json
+```
+
+The default local output is the Git-ignored `data/research/lab/`. The publisher uses
 the saved Phase 4E and 4F FastAPI development runs, SciFact and StackOverflowQA
 training subsets, and the Phase 5 verified-Q&A smoke report when those local
-files exist. A fresh checkout without the historical files shows an empty Lab.
+files exist. The richer local catalog requires the original artifacts.
 For a saved synthetic executable-answer result, pass
 `--synthetic-execution-report <file>`. The publisher projects decision metrics
 without exposing the original generated code or test inputs.
