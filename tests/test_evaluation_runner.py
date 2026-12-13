@@ -311,3 +311,27 @@ def test_opt_in_context_and_union_evidence_exports_without_replacing_v1(syntheti
     assert "union_all_required_evidence@1" in query["metrics"]
     assert "context_union_all_required_evidence" in query["metrics"]
     assert result["config"]["retrieval"]["parameters"]["context_enabled"] is True
+
+
+def test_adaptive_strategy_exports_routing_and_policy_with_fixture_retrievers(synthetic):
+    from src.retrieval.adaptive import AdaptiveSearcher
+    from src.retrieval.tracing import RetrievalTrace
+
+    class AdaptiveFixture(FixtureBaseline):
+        def search(self, question):
+            self.last_trace = RetrievalTrace() if self.trace_enabled else None
+            def retrieve(query, top_k):
+                return [{**chunk, "score": float(len(self.chunks)-i)}
+                        for i, chunk in enumerate(self.chunks[:top_k])]
+            searcher = SimpleNamespace(search=retrieve)
+            result = AdaptiveSearcher(searcher, searcher, config=self.adaptive_config).search(
+                question, trace=self.last_trace)
+            return result.results, result.timings_ms
+
+    root, spec, benchmark, _, output, _ = synthetic
+    directory = runner.run(root, benchmark, "adaptive", spec=spec, output_root=output,
+                           backend_factory=AdaptiveFixture, trace=True)
+    payload = json.loads((directory / "result.json").read_bytes())
+    assert payload["provenance"]["adaptive_policy"]["schema_version"] == "1.0"
+    assert payload["result"]["config"]["retrieval"]["strategy"] == "adaptive"
+    assert payload["result"]["queries"][0]["trace"]["routing"]["resources"]["stage_calls"] <= 3

@@ -17,7 +17,7 @@ from pathlib import Path
 from time import perf_counter, process_time
 from uuid import uuid4
 
-from src.evaluation.baselines import BASELINES, RetrievalBaseline
+from src.evaluation.baselines import EVALUATION_STRATEGIES, RetrievalBaseline
 from src.evaluation.corpus import FASTAPI_SPEC, CorpusSpec, corpus_directory
 from src.evaluation.evidence import match_evidence_union
 from src.evaluation.metrics import aggregate_query_metrics, evaluate_retrieval
@@ -39,6 +39,7 @@ from src.evaluation.schemas import (
 )
 from src.ingestion.chunker import ChunkingConfig
 from src.ingestion.structured import StructureChunkingConfig, chunk_markdown
+from src.retrieval.adaptive import AdaptiveConfig
 from src.retrieval.context import ContextConfig, assemble_context
 from src.retrieval.tracing import RetrievalTrace
 
@@ -244,12 +245,21 @@ def run(
     trace: bool = False,
     context_config: ContextConfig | None = None,
     evidence_protocol: str = "strict-single-chunk-v1",
+    adaptive_config: AdaptiveConfig | None = None,
 ) -> Path:
     if evidence_protocol not in {"strict-single-chunk-v1", "source-token-union-v2"}:
         raise ValueError("unknown evidence matching protocol")
+    if adaptive_config is not None and strategy != "adaptive":
+        raise ValueError("adaptive policy requires the adaptive strategy")
+    if strategy == "adaptive" and adaptive_config is None:
+        adaptive_config = AdaptiveConfig(
+            initial_limit=min(20, candidate_limit), candidate_limit=candidate_limit,
+            rerank_limit=rerank_limit, rrf_k=rrf_k,
+            max_total_candidates=max(2*candidate_limit, rerank_limit),
+        )
     if split not in ("dev", "test") or (split == "test" and not authorize_test):
         raise ValueError("held-out test evaluation requires --authorize-held-out")
-    if strategy not in BASELINES or not k_values or len(set(k_values)) != len(k_values):
+    if strategy not in EVALUATION_STRATEGIES or not k_values or len(set(k_values)) != len(k_values):
         raise ValueError("invalid baseline or duplicate/empty K values")
     if seed < 0 or seed >= 2**32:
         raise ValueError("seed must be between 0 and 2**32 - 1")
@@ -289,6 +299,10 @@ def run(
         )
         if trace:
             backend.trace_enabled = True
+        if adaptive_config is not None:
+            if strategy != "adaptive":
+                raise ValueError("adaptive policy requires the adaptive strategy")
+            backend.adaptive_config = adaptive_config
     except Exception as exc:
         (directory / "build-failure.json").write_bytes(canonical_bytes({
             "failure": f"{type(exc).__name__}: {exc}", "git": git,
@@ -356,6 +370,7 @@ def run(
         "seed": seed, "threads": threads, "batch_size": batch_size, "k_values": k_values,
         "split": split, "held_out_authorized": authorize_test,
         "index_build_ms": build_ms, "memory_measurement": None,
+        "adaptive_policy": adaptive_config.model_dump() if adaptive_config is not None else None,
         "evidence_policy": "complete raw-source token span inside one retrieved chunk",
         "latency_policy": "no warm-up; model loading and index building excluded from query times",
     }, dataset)
@@ -364,7 +379,8 @@ def run(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--baseline", choices=BASELINES, default="bm25")
+    parser.add_argument("--baseline", choices=EVALUATION_STRATEGIES, default="bm25")
+    parser.add_argument("--adaptive-policy", type=Path, help="Versioned AdaptiveConfig JSON")
     parser.add_argument(
         "--benchmark", type=Path, default=Path("benchmarks/fastapi_pilot_v0.1.json")
     )
@@ -399,6 +415,8 @@ def main() -> None:
         context_config=(ContextConfig(token_budget=args.context_token_budget)
                         if args.context_token_budget is not None else None),
         evidence_protocol=args.evidence_protocol,
+        adaptive_config=(AdaptiveConfig.model_validate_json(args.adaptive_policy.read_bytes())
+                         if args.adaptive_policy is not None else None),
     )
     print(output)
     payload = json.loads((output / "result.json").read_bytes())

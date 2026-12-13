@@ -50,18 +50,44 @@ class ContextSelection(TraceModel):
     signals: dict[str, float | int | bool | str | None]
 
 
+class RoutingDecision(TraceModel):
+    action: str
+    reason: str
+    stage: str | None = None
+
+
+class RoutingResources(TraceModel):
+    stage_calls: int = Field(ge=0)
+    candidate_count: int = Field(ge=0)
+    reranked_count: int = Field(ge=0)
+    wall_ms: float = Field(ge=0)
+    cpu_ms: float = Field(ge=0)
+
+
+class AdaptiveRouting(TraceModel):
+    schema_version: Literal["1.0"] = "1.0"
+    labels: list[str]
+    configuration: dict[str, Any]
+    signals: dict[str, Any]
+    decisions: list[RoutingDecision]
+    resources: RoutingResources
+
+
 class RetrievalTrace(TraceModel):
-    schema_version: Literal["1.0", "1.1"] = "1.0"
+    schema_version: Literal["1.0", "1.1", "1.2"] = "1.0"
     configuration: dict[str, Any] = Field(default_factory=dict)
     stages: list[TraceStage] = Field(default_factory=list)
     rejections: list[CandidateRejection] = Field(default_factory=list)
     context_selection: ContextSelection | None = None
+    routing: AdaptiveRouting | None = None
 
     @model_serializer(mode="wrap")
     def serialize_trace(self, handler):
         result = handler(self)
         if self.context_selection is None:
             result.pop("context_selection", None)
+        if self.routing is None:
+            result.pop("routing", None)
         return result
 
     def record(self, name: str, rows: list[dict], latency_ms: float,

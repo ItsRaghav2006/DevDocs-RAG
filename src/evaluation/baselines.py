@@ -6,9 +6,11 @@ from pathlib import Path
 from time import perf_counter
 
 from src.evaluation.research_index import canonical_bytes
+from src.retrieval.adaptive import AdaptiveConfig, AdaptiveSearcher
 from src.retrieval.tracing import RetrievalTrace
 
 BASELINES = ("bm25", "dense", "hybrid", "reranked")
+EVALUATION_STRATEGIES = (*BASELINES, "adaptive")
 
 
 class RetrievalBaseline:
@@ -28,6 +30,7 @@ class RetrievalBaseline:
         self.strategy = strategy
         self.trace_enabled = trace_enabled
         self.last_trace: RetrievalTrace | None = None
+        self.adaptive_config = None
         self.candidate_limit = candidate_limit
         self.rerank_limit = rerank_limit
         self.rrf_k = rrf_k
@@ -43,7 +46,7 @@ class RetrievalBaseline:
                 "k1": self.bm25.index.k1, "b": self.bm25.index.b,
                 "epsilon": self.bm25.index.epsilon,
             }
-        if strategy not in BASELINES:
+        if strategy not in EVALUATION_STRATEGIES:
             raise ValueError("unknown baseline")
         started = perf_counter()
         if not reuse_index:
@@ -100,7 +103,7 @@ class RetrievalBaseline:
                 "resolved_revision": getattr(model[0].auto_model.config, "_commit_hash", None),
                 "device": "cpu",
             }
-            if strategy == "reranked":
+            if strategy in {"reranked", "adaptive"}:
                 started = perf_counter()
                 model = CrossEncoder(
                     DEFAULT_RERANK_MODEL, device="cpu", revision=reranker_revision,
@@ -122,6 +125,17 @@ class RetrievalBaseline:
             "strategy": self.strategy, "candidate_limit": self.candidate_limit,
             "rerank_limit": self.rerank_limit, "rrf_k": self.rrf_k,
         }) if self.trace_enabled else None
+        if self.strategy == "adaptive":
+            config = self.adaptive_config or AdaptiveConfig(
+                initial_limit=min(20, self.candidate_limit), candidate_limit=self.candidate_limit,
+                rerank_limit=self.rerank_limit,
+                max_total_candidates=max(2*self.candidate_limit, self.rerank_limit),
+                rrf_k=self.rrf_k,
+            )
+            response = AdaptiveSearcher(self.vector, self.bm25, self.reranker, config).search(
+                query, top_k=self.rerank_limit, trace=self.last_trace
+            )
+            return response.results, response.timings_ms
         if self.strategy == "reranked":
             response = HybridSearcher(
                 self.vector, self.bm25, self.reranker,

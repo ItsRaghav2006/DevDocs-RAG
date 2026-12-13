@@ -146,6 +146,6 @@ def assemble_context(question: str, candidates: list[dict], *,
     selection = ContextSelection(token_budget=config.token_budget, token_count=used,
                                  decisions=decisions, signals=signals, configuration=asdict(config))
     if trace is not None:
-        trace.schema_version = "1.1"
+        trace.schema_version = "1.2" if trace.routing is not None else "1.1"
         trace.context_selection = selection
     return ContextResult(selected, selection)
