@@ -50,6 +50,7 @@ def run_verified_qa(
     question: str, retrieve: Callable[[], list[dict]], generate: Callable[..., str], *,
     policy: DecisionPolicy | None = None, source_texts: dict[str, str] | None = None,
     claim_scope: Callable[[str], bool] | None = None,
+    execution_feedback: Callable[[str, float], list[str]] | None = None,
 ) -> VerifiedAnswer:
     policy = policy or DecisionPolicy()
     started, cpu = perf_counter(), process_time()
@@ -133,6 +134,11 @@ def run_verified_qa(
         return (bool(value.claims) and all(c.status == "supported" for c in value.claims)
                 and all(c.valid for c in value.citations))
 
+    def execution_issues(text, verification):
+        if execution_feedback is None or not complete(verification):
+            return []
+        return execution_feedback(text, deadline)
+
     try:
         answer = model(build_prompt(question, sources))
     except Exception as error:
@@ -144,9 +150,11 @@ def run_verified_qa(
         reasons.append("verification_failure:"+type(error).__name__)
         return finish(unresolved=[question])
     seen = {hashlib.sha256(answer.encode()).hexdigest()}
-    protected = {c.claim.content for c in initial.claims if c.status == "supported"}
+    execution = execution_issues(answer, report)
+    protected = {c.claim.content for c in initial.claims if c.status == "supported"
+                 and not (execution and c.claim.kind == "code")}
     for number in range(1, policy.max_corrections+1):
-        if complete(report) or answer.strip() == REFUSAL:
+        if (complete(report) and not execution) or answer.strip() == REFUSAL:
             break
         if not any(s.provenance == "verified" for s in report.sources):
             reasons.append("insufficient_provenance_for_correction")
@@ -166,7 +174,8 @@ def run_verified_qa(
             f"reply exactly: {REFUSAL}\n" + json.dumps({"question": question,
                 "evidence": [{"marker": f"[S{i}]", "text": s["text"]}
                              for i, s in enumerate(sources, 1)],
-                "draft": answer, "issues": issues, "preserve": sorted(protected)},
+                "draft": answer, "issues": issues, "preserve": sorted(protected),
+                **({"execution_issues": execution} if execution else {})},
                 ensure_ascii=False)
         )
         try:
@@ -183,8 +192,12 @@ def run_verified_qa(
                 if not protected <= contents:
                     attempt.reason = "supported_claim_would_be_lost"
                 elif complete(proposed):
-                    answer, report = candidate, proposed
-                    attempt.accepted, attempt.reason = True, "all_static_checks_passed"
+                    proposed_execution = execution_issues(candidate, proposed)
+                    if proposed_execution:
+                        attempt.reason = "correction_execution_unverified"
+                    else:
+                        answer, report, execution = candidate, proposed, []
+                        attempt.accepted, attempt.reason = True, "all_static_checks_passed"
                 else:
                     attempt.reason = "correction_still_unverified"
         except Exception as error:
@@ -194,12 +207,14 @@ def run_verified_qa(
         attempts.append(attempt)
         if not attempt.accepted:
             break
-    if complete(report):
+    if complete(report) and not execution:
         reasons.append("static_support_only_not_semantic_truth")
+        if execution_feedback is not None:
+            reasons.append("execution_checks_passed")
         return finish("full", answer)
     unresolved = [c.claim.content for c in report.claims if c.status != "supported"] or [question]
     supported = [c.claim.text for c in report.claims if c.status == "supported"]
-    if policy.allow_partial and supported:
+    if policy.allow_partial and supported and execution_feedback is None:
         partial = "\n\n".join(supported)
         final = inspect(partial)
         if complete(final):
@@ -208,5 +223,7 @@ def run_verified_qa(
             result = finish("partial", partial, unresolved)
             result.metrics["answer_coverage_proxy"] = len(supported)/len(initial.claims)
             return result
-    reasons.append("verification_did_not_establish_sufficient_static_support")
+    reasons.append("execution_verification_failed" if execution
+                   else "verification_did_not_establish_sufficient_static_support")
+    reasons.extend(execution)
     return finish(unresolved=unresolved)
