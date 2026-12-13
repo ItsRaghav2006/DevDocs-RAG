@@ -28,6 +28,7 @@ from src.api.schemas import (
     SearchResponse,
     SearchResultResponse,
 )
+from src.api.versioned import make_router
 from src.generation.grounded import REFUSAL, generate_grounded_answer
 from src.generation.ollama import OllamaError, OllamaProvider, OllamaTimeoutError
 from src.generation.verified_qa import DecisionPolicy, VerifiedAnswer, run_verified_qa
@@ -989,13 +990,23 @@ def ask_verified(payload: VerifiedAskRequest, request: Request) -> VerifiedAnswe
     except KeyError as error:
         raise HTTPException(status_code=404, detail="Knowledge base not found") from error
 
+    from src.versioned_sources import resolve_legacy
+
+    originals: dict[str, str] = {}
+
     def retrieve():
         with lock:
             kb = _knowledge_base_or_404(registry, payload.kb_id)
             searcher = (_get_hybrid_searcher() if kb.built_in else
                         _get_kb_hybrid_searcher(
                             registry, request.app.state.kb_service, payload.kb_id))
-            return searcher.search(payload.question, top_k=payload.top_k).results
+            rows = searcher.search(payload.question, top_k=payload.top_k).results
+            rows, sources = resolve_legacy(registry.root / kb.id, rows)
+            originals.update(sources)
+            return rows
 
     return run_verified_qa(payload.question, retrieve, _get_llm_provider().generate,
-                           policy=payload.policy)
+                           policy=payload.policy, source_texts=originals)
+
+
+app.include_router(make_router(lambda: _get_registry(), lambda: _get_llm_provider()))

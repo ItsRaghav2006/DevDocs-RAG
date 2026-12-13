@@ -164,6 +164,7 @@ def _reference(row: dict, index: int, raw_sources: dict[str, str],
         marker=marker, chunk_id=optional("chunk_id"), document_id=optional("doc_id"),
         source=optional("source"), knowledge_base_id=optional("knowledge_base_id"),
         source_revision=optional("source_revision"), source_sha256=optional("source_sha256"),
+        library=optional("library"), version=optional("version"), release_id=optional("release_id"),
         start_char=start if type(start) is int else None,
         end_char=end if type(end) is int else None,
         start_line=(row.get("source_start_line")

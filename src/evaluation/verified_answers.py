@@ -21,11 +21,16 @@ def decision_metrics(results: dict[str, VerifiedAnswer], answerable: dict[str, b
     }
 
 
-def export_verified_answers(directory: Path, results: dict[str, VerifiedAnswer]) -> None:
+def export_verified_answers(
+    directory: Path, results: dict[str, VerifiedAnswer], *,
+    version_diagnostics: dict | None = None,
+) -> None:
     directory.mkdir(parents=True, exist_ok=False)
     (directory / "answers.json").write_bytes(canonical_bytes({
         "schema_version": "1.0", "results": {k: v.model_dump(mode="json")
-                                              for k, v in results.items()}}))
+                                              for k, v in results.items()},
+        **({"version_diagnostics": version_diagnostics} if version_diagnostics is not None else {}),
+    }))
     with (directory / "decisions.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(["query_id", "decision", "model_calls", "wall_ms", "cpu_ms",

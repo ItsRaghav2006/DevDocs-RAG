@@ -49,6 +49,7 @@ class VerifiedAnswer(VerificationModel):
 def run_verified_qa(
     question: str, retrieve: Callable[[], list[dict]], generate: Callable[..., str], *,
     policy: DecisionPolicy | None = None, source_texts: dict[str, str] | None = None,
+    claim_scope: Callable[[str], bool] | None = None,
 ) -> VerifiedAnswer:
     policy = policy or DecisionPolicy()
     started, cpu = perf_counter(), process_time()
@@ -119,8 +120,14 @@ def run_verified_qa(
         return value
 
     def inspect(answer):
-        return timed("verification_ms", lambda: verify_answer(
+        checked = timed("verification_ms", lambda: verify_answer(
             answer, context, source_texts=source_texts, question=question))
+        if claim_scope is not None:
+            for item in checked.claims:
+                if not claim_scope(item.claim.content):
+                    item.status = "unsupported"
+                    item.reasons.append("claim_outside_requested_version")
+        return checked
 
     def complete(value):
         return (bool(value.claims) and all(c.status == "supported" for c in value.claims)

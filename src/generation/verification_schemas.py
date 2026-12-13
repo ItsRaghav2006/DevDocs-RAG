@@ -45,6 +45,9 @@ class SourceReference(VerificationModel):
     source: str | None = None
     knowledge_base_id: str | None = None
     source_revision: str | None = None
+    library: str | None = None
+    version: str | None = None
+    release_id: str | None = None
     source_sha256: str | None = None
     start_char: int | None = None
     end_char: int | None = None
