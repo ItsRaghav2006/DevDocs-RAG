@@ -30,6 +30,7 @@ from src.api.schemas import (
 )
 from src.generation.grounded import REFUSAL, generate_grounded_answer
 from src.generation.ollama import OllamaError, OllamaProvider, OllamaTimeoutError
+from src.generation.verified_qa import DecisionPolicy, VerifiedAnswer, run_verified_qa
 from src.ingestion.extractors import SUPPORTED_EXTENSIONS, validate_upload
 from src.knowledge_base_indexing import IndexingError
 from src.knowledge_base_records import DocumentRecord, DocumentStore, JobStore
@@ -970,3 +971,31 @@ def delete_knowledge_base(kb_id: str, request: Request) -> Response:
         raise HTTPException(status_code=404, detail="Knowledge base not found") from error
 
     return Response(status_code=204)
+
+
+class VerifiedAskRequest(AskRequest):
+    policy: DecisionPolicy = DecisionPolicy()
+    kb_id: str = "fastapi"
+
+
+@app.post("/ask/verified", response_model=VerifiedAnswer, tags=["generation"])
+def ask_verified(payload: VerifiedAskRequest, request: Request) -> VerifiedAnswer:
+    """Opt-in static verification; legacy endpoints and defaults are unchanged."""
+    registry = _get_registry()
+    try:
+        lock = registry.lock_for(payload.kb_id)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    except KeyError as error:
+        raise HTTPException(status_code=404, detail="Knowledge base not found") from error
+
+    def retrieve():
+        with lock:
+            kb = _knowledge_base_or_404(registry, payload.kb_id)
+            searcher = (_get_hybrid_searcher() if kb.built_in else
+                        _get_kb_hybrid_searcher(
+                            registry, request.app.state.kb_service, payload.kb_id))
+            return searcher.search(payload.question, top_k=payload.top_k).results
+
+    return run_verified_qa(payload.question, retrieve, _get_llm_provider().generate,
+                           policy=payload.policy)
