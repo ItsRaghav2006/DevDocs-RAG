@@ -13,6 +13,7 @@ from src.evaluation.corpus import CorpusSpec, corpus_directory, source_span, val
 from src.evaluation.schemas import BenchmarkDataset
 from src.ingestion.chunker import ChunkingConfig, chunk_document
 from src.ingestion.parser import parse_markdown
+from src.ingestion.structured import StructureChunkingConfig, chunk_markdown
 
 
 def digest(data: bytes) -> str:
@@ -55,6 +56,11 @@ def research_chunks(root: Path, spec: CorpusSpec, config: ChunkingConfig) -> lis
     for entry in manifest["documents"]:
         raw = (base / entry["source_path"]).read_bytes()
         text = raw.decode("utf-8")
+        if isinstance(config, StructureChunkingConfig):
+            records.extend(chunk.to_dict() for chunk in chunk_markdown(
+                text, entry["source_path"], config, doc_id=entry["document_id"]
+            ).chunks)
+            continue
         document = replace(
             parse_markdown(text, entry["source_path"]), doc_id=entry["document_id"]
         )

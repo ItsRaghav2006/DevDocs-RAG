@@ -37,6 +37,7 @@ from src.evaluation.schemas import (
     RetrievalSettings,
 )
 from src.ingestion.chunker import ChunkingConfig
+from src.ingestion.structured import StructureChunkingConfig
 
 
 def git_metadata(repository: Path) -> dict:
@@ -283,6 +284,7 @@ def run(
         chunking=ChunkingSettings(
             chunk_size=config.chunk_size, chunk_overlap=config.chunk_overlap,
             token_counter="whitespace",
+            strategy="structure" if isinstance(config, StructureChunkingConfig) else "fixed",
         ),
         retrieval=RetrievalSettings(
             strategy=strategy, top_k=max(k_values), candidate_limit=candidate_limit,
@@ -330,11 +332,14 @@ def main() -> None:
         parser.add_argument("--" + flag, type=int, default=default)
     parser.add_argument("--embedding-revision")
     parser.add_argument("--reranker-revision")
+    parser.add_argument("--chunk-strategy", choices=("fixed", "structure"), default="fixed")
     parser.add_argument("--trace", action="store_true", help="Export structured retrieval traces")
     args = parser.parse_args()
     output = run(
         args.corpus_root, args.benchmark, args.baseline, args.split, args.authorize_held_out,
-        args.output_root, config=ChunkingConfig(args.chunk_size, args.chunk_overlap),
+        args.output_root, config=(
+            StructureChunkingConfig if args.chunk_strategy == "structure" else ChunkingConfig
+        )(args.chunk_size, args.chunk_overlap),
         k_values=tuple(args.k), seed=args.seed, threads=args.threads,
         candidate_limit=args.candidate_limit, rerank_limit=args.rerank_limit, rrf_k=args.rrf_k,
         batch_size=args.batch_size, embedding_revision=args.embedding_revision,

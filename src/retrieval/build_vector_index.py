@@ -8,6 +8,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+from src.ingestion.structured import chunking_contract
 from src.retrieval.embeddings import DEFAULT_EMBEDDING_MODEL, EmbeddingService
 from src.retrieval.vector_store import VectorStore
 
@@ -30,6 +31,7 @@ def read_chunks(input_path: Path) -> list[dict[str, Any]]:
         chunks.append(record)
     if not chunks:
         raise ValueError("Processed chunk file contains no chunk records")
+    chunking_contract(chunks)
     return chunks
 
 

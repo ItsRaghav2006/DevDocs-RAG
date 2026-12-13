@@ -274,3 +274,17 @@ def test_trace_is_exported_with_configuration_using_fixture_backend(synthetic):
     assert result["config"]["retrieval"]["parameters"]["tracing_enabled"] is True
     assert result["queries"][0]["trace"]["schema_version"] == "1.0"
     assert result["queries"][0]["trace"]["stages"][0]["candidate_count"] > 0
+
+
+def test_opt_in_structure_strategy_uses_exact_offsets_and_exports_config(synthetic):
+    from src.ingestion.structured import StructureChunkingConfig
+
+    root, spec, benchmark, _, output, _ = synthetic
+    config = StructureChunkingConfig(30, 3)
+    records = research_chunks(root, spec, config)
+    assert all(record["source_token_offsets"] and record["parent_id"] for record in records)
+    directory = runner.run(root, benchmark, "bm25", spec=spec, config=config,
+                           output_root=output, backend_factory=FixtureBaseline)
+    payload = json.loads((directory / "result.json").read_bytes())
+    assert payload["result"]["config"]["chunking"]["strategy"] == "structure"
+    assert payload["result"]["config"]["chunking"]["schema_version"] == "1.0"

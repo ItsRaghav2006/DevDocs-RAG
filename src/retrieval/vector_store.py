@@ -13,6 +13,8 @@ import faiss
 import numpy as np
 from numpy.typing import NDArray
 
+from src.ingestion.structured import chunking_contract
+
 
 class IndexArtifactError(RuntimeError):
     """Raised when a persisted index and its metadata cannot be trusted together."""
@@ -74,6 +76,9 @@ class VectorStore:
         """Add vectors and metadata atomically after validating positional alignment."""
         normalized = self._validate_vectors(vectors)
         metadata = self._validate_metadata(records)
+        contract = chunking_contract(metadata)
+        if self.metadata and contract != chunking_contract(self.metadata[:1]):
+            raise ValueError("index cannot mix chunking configurations")
         if normalized.shape[0] != len(metadata):
             raise ValueError("vector count must match metadata record count")
         self.index.add(normalized)
@@ -119,6 +124,7 @@ class VectorStore:
         """Persist index, aligned metadata, and a manifest that validates the artifact set."""
         if not name or Path(name).name != name:
             raise ValueError("name must be a simple file stem")
+        contract = chunking_contract(self.metadata)
         directory.mkdir(parents=True, exist_ok=True)
         index_path, metadata_path, manifest_path = self._paths(directory, name)
         faiss.write_index(self.index, str(index_path))
@@ -132,6 +138,8 @@ class VectorStore:
             "vector_count": self.vector_count,
             "metadata_sha256": self._metadata_digest(metadata_path),
         }
+        if contract["strategy"] != "fixed":
+            manifest["chunking"] = contract
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
     @classmethod
@@ -140,6 +148,7 @@ class VectorStore:
         directory: Path,
         name: str = "fastapi",
         expected_embedding_model: str | None = None,
+        expected_chunking: dict[str, Any] | None = None,
     ) -> VectorStore:
         """Load an index only when its count, dimension, model, and metadata agree."""
         index_path, metadata_path, manifest_path = cls._paths(directory, name)
@@ -164,6 +173,17 @@ class VectorStore:
             raise IndexArtifactError("Index manifest is missing required fields")
         if manifest["metadata_sha256"] != cls._metadata_digest(metadata_path):
             raise IndexArtifactError("Index metadata checksum does not match its manifest")
+        try:
+            contract = chunking_contract(metadata)
+        except (ValueError, TypeError) as error:
+            raise IndexArtifactError("Invalid index chunking metadata") from error
+        stored_contract = manifest.get(
+            "chunking", {"strategy": "fixed", "schema_version": "legacy"}
+        )
+        if contract != stored_contract or (
+            expected_chunking is not None and contract != expected_chunking
+        ):
+            raise IndexArtifactError("Index chunking configuration is incompatible")
         if expected_embedding_model and manifest["embedding_model"] != expected_embedding_model:
             raise IndexArtifactError(
                 "Index embedding model does not match the active configuration"

@@ -121,6 +121,8 @@ class ChunkingSettings(EvaluationModel):
     chunk_size: int = Field(gt=0)
     chunk_overlap: int = Field(ge=0)
     token_counter: str = Field(min_length=1)
+    strategy: Literal["fixed", "structure"] = "fixed"
+    schema_version: str = "1.0"
 
     @model_validator(mode="after")
     def validate_overlap(self) -> ChunkingSettings:
