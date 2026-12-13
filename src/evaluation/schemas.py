@@ -7,6 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from src.retrieval.context import ContextResult
 from src.retrieval.tracing import RetrievalTrace
 
 
@@ -180,6 +181,7 @@ class QueryResult(EvaluationModel):
     metrics: dict[str, float | None] = Field(default_factory=dict)
     failure: str | None = None
     trace: RetrievalTrace | None = None
+    context: ContextResult | None = None
 
     @model_validator(mode="after")
     def validate_ranks(self) -> QueryResult:

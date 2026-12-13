@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_serializer
 
 
 class TraceModel(BaseModel):
@@ -34,11 +34,35 @@ class CandidateRejection(TraceModel):
     reason: Literal["rerank_limit", "top_k"]
 
 
-class RetrievalTrace(TraceModel):
+class ContextDecision(TraceModel):
+    chunk_id: str
+    action: Literal["selected", "rejected", "expanded"]
+    reason: str
+    selected_id: str | None = None
+
+
+class ContextSelection(TraceModel):
     schema_version: Literal["1.0"] = "1.0"
+    token_budget: int = Field(gt=0)
+    token_count: int = Field(ge=0)
+    configuration: dict[str, Any] = Field(default_factory=dict)
+    decisions: list[ContextDecision]
+    signals: dict[str, float | int | bool | str | None]
+
+
+class RetrievalTrace(TraceModel):
+    schema_version: Literal["1.0", "1.1"] = "1.0"
     configuration: dict[str, Any] = Field(default_factory=dict)
     stages: list[TraceStage] = Field(default_factory=list)
     rejections: list[CandidateRejection] = Field(default_factory=list)
+    context_selection: ContextSelection | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_trace(self, handler):
+        result = handler(self)
+        if self.context_selection is None:
+            result.pop("context_selection", None)
+        return result
 
     def record(self, name: str, rows: list[dict], latency_ms: float,
                previous: list[dict] | None = None,

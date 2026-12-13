@@ -288,3 +288,26 @@ def test_opt_in_structure_strategy_uses_exact_offsets_and_exports_config(synthet
     payload = json.loads((directory / "result.json").read_bytes())
     assert payload["result"]["config"]["chunking"]["strategy"] == "structure"
     assert payload["result"]["config"]["chunking"]["schema_version"] == "1.0"
+
+
+def test_opt_in_context_and_union_evidence_exports_without_replacing_v1(synthetic):
+    from src.ingestion.structured import StructureChunkingConfig
+    from src.retrieval.context import ContextConfig
+
+    root, spec, benchmark, _, output, _ = synthetic
+    directory = runner.run(
+        root, benchmark, "bm25", spec=spec, config=StructureChunkingConfig(30, 3),
+        output_root=output, backend_factory=FixtureBaseline,
+        context_config=ContextConfig(100), evidence_protocol="source-token-union-v2",
+    )
+    result = json.loads((directory / "result.json").read_bytes())["result"]
+    query = result["queries"][0]
+    assert query["failure"] is None
+    assert query["context"]["sources"]
+    assert query["context_token_count"] <= 100
+    assert query["trace"]["schema_version"] == "1.1"
+    assert query["trace"]["context_selection"]["signals"]["heuristic_only"] is True
+    assert "all_required_evidence@1" in query["metrics"]
+    assert "union_all_required_evidence@1" in query["metrics"]
+    assert "context_union_all_required_evidence" in query["metrics"]
+    assert result["config"]["retrieval"]["parameters"]["context_enabled"] is True

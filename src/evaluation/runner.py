@@ -19,6 +19,7 @@ from uuid import uuid4
 
 from src.evaluation.baselines import BASELINES, RetrievalBaseline
 from src.evaluation.corpus import FASTAPI_SPEC, CorpusSpec, corpus_directory
+from src.evaluation.evidence import match_evidence_union
 from src.evaluation.metrics import aggregate_query_metrics, evaluate_retrieval
 from src.evaluation.research_index import (
     canonical_bytes,
@@ -37,7 +38,9 @@ from src.evaluation.schemas import (
     RetrievalSettings,
 )
 from src.ingestion.chunker import ChunkingConfig
-from src.ingestion.structured import StructureChunkingConfig
+from src.ingestion.structured import StructureChunkingConfig, chunk_markdown
+from src.retrieval.context import ContextConfig, assemble_context
+from src.retrieval.tracing import RetrievalTrace
 
 
 def git_metadata(repository: Path) -> dict:
@@ -86,7 +89,11 @@ def percentile(values: list[float], fraction: float) -> float | None:
     return ordered[low] + (ordered[high] - ordered[low]) * (point - low)
 
 
-def evaluate_queries(dataset, chunks, sources, baseline, split, k_values) -> list[QueryResult]:
+def evaluate_queries(
+    dataset, chunks, sources, baseline, split, k_values,
+    context_config: ContextConfig | None = None, parents: list[dict] | None = None,
+    evidence_protocol: str = "strict-single-chunk-v1",
+) -> list[QueryResult]:
     """Keep errors separate from successful zero-hit queries and undefined metrics."""
     by_id = {item["chunk_id"]: item for item in chunks}
     observations = []
@@ -95,8 +102,19 @@ def evaluate_queries(dataset, chunks, sources, baseline, split, k_values) -> lis
             continue
         started, cpu_started = perf_counter(), process_time()
         timings = {}
+        context = None
+        query_trace = None
         try:
             candidates, timings = baseline.search(query.question)
+            query_trace = getattr(baseline, "last_trace", None)
+            if context_config is not None:
+                context_started = perf_counter()
+                query_trace = query_trace or RetrievalTrace()
+                context = assemble_context(
+                    query.question, candidates, config=context_config, parents=parents,
+                    source_texts=sources, trace=query_trace,
+                )
+                timings["context"] = (perf_counter()-context_started)*1000
             ranked = []
             seen = set()
             for candidate in candidates:
@@ -113,8 +131,22 @@ def evaluate_queries(dataset, chunks, sources, baseline, split, k_values) -> lis
                     ),
                 ))
             metrics = evaluate_retrieval(query, ranked, k_values)
+            if evidence_protocol == "source-token-union-v2":
+                for k in k_values:
+                    coverage = match_evidence_union(candidates[:k], query, sources)
+                    value = coverage.all_required_covered
+                    metrics[f"union_all_required_evidence@{k}"] = (
+                        float(value) if value is not None else None
+                    )
+                if context is not None:
+                    coverage = match_evidence_union(context.sources, query, sources)
+                    value = coverage.all_required_covered
+                    metrics["context_union_all_required_evidence"] = (
+                        float(value) if value is not None else None
+                    )
             failure = None
         except Exception as exc:
+            query_trace = query_trace or getattr(baseline, "last_trace", None)
             ranked, metrics = [], {}
             failure = f"{type(exc).__name__}: {exc}"
         timings = {**timings, "total": (perf_counter() - started) * 1000}
@@ -122,7 +154,8 @@ def evaluate_queries(dataset, chunks, sources, baseline, split, k_values) -> lis
             query_id=query.query_id, ranked_results=ranked, timings_ms=timings,
             cpu_time_ms=(process_time() - cpu_started) * 1000,
             metrics=metrics, failure=failure,
-            trace=getattr(baseline, "last_trace", None),
+            trace=query_trace, context=context,
+            context_token_count=context.selection.token_count if context is not None else None,
         ))
     return observations
 
@@ -209,7 +242,11 @@ def run(
     batch_size: int = 32, embedding_revision: str | None = None,
     reranker_revision: str | None = None, backend_factory=RetrievalBaseline,
     trace: bool = False,
+    context_config: ContextConfig | None = None,
+    evidence_protocol: str = "strict-single-chunk-v1",
 ) -> Path:
+    if evidence_protocol not in {"strict-single-chunk-v1", "source-token-union-v2"}:
+        raise ValueError("unknown evidence matching protocol")
     if split not in ("dev", "test") or (split == "test" and not authorize_test):
         raise ValueError("held-out test evaluation requires --authorize-held-out")
     if strategy not in BASELINES or not k_values or len(set(k_values)) != len(k_values):
@@ -268,7 +305,17 @@ def run(
             corpus_directory(corpus_root, spec) / "source" / doc["source_path"]
         ).read_bytes().decode("utf-8") for doc in manifest["documents"]
     }
-    observations = evaluate_queries(dataset, chunks, sources, backend, split, k_values)
+    parents = []
+    if context_config is not None and context_config.expand_parents:
+        from dataclasses import asdict
+
+        for doc_id, text in sources.items():
+            source = next(entry["source_path"] for entry in manifest["documents"]
+                          if entry["document_id"] == doc_id)
+            structured = chunk_markdown(text, source, doc_id=doc_id)
+            parents.extend(asdict(parent) for parent in structured.parents)
+    observations = evaluate_queries(dataset, chunks, sources, backend, split, k_values,
+                                    context_config, parents, evidence_protocol)
     models = backend.models
     experiment_config = ExperimentConfig(
         git_revision=git["revision"], dataset_id=dataset.dataset_id,
@@ -289,7 +336,8 @@ def run(
         retrieval=RetrievalSettings(
             strategy=strategy, top_k=max(k_values), candidate_limit=candidate_limit,
             rerank_limit=rerank_limit, rrf_k=rrf_k,
-            parameters={"tracing_enabled": trace},
+            parameters={"tracing_enabled": trace, "context_enabled": context_config is not None,
+                        "evidence_protocol": evidence_protocol},
         ),
     )
     result = ExperimentResult(
@@ -334,6 +382,9 @@ def main() -> None:
     parser.add_argument("--reranker-revision")
     parser.add_argument("--chunk-strategy", choices=("fixed", "structure"), default="fixed")
     parser.add_argument("--trace", action="store_true", help="Export structured retrieval traces")
+    parser.add_argument("--context-token-budget", type=int, default=None)
+    parser.add_argument("--evidence-protocol", default="strict-single-chunk-v1",
+                        choices=("strict-single-chunk-v1", "source-token-union-v2"))
     args = parser.parse_args()
     output = run(
         args.corpus_root, args.benchmark, args.baseline, args.split, args.authorize_held_out,
@@ -345,6 +396,9 @@ def main() -> None:
         batch_size=args.batch_size, embedding_revision=args.embedding_revision,
         reranker_revision=args.reranker_revision,
         trace=args.trace,
+        context_config=(ContextConfig(token_budget=args.context_token_budget)
+                        if args.context_token_budget is not None else None),
+        evidence_protocol=args.evidence_protocol,
     )
     print(output)
     payload = json.loads((output / "result.json").read_bytes())
