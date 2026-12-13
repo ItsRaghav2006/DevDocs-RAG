@@ -16,6 +16,7 @@ class RetrievalBaseline:
         candidate_limit: int = 50, rerank_limit: int = 30, rrf_k: int = 60,
         batch_size: int = 32, embedding_revision: str | None = None,
         reranker_revision: str | None = None, seed: int = 0, threads: int = 1,
+        reuse_index: bool = False,
     ) -> None:
         started = perf_counter()
         from src.retrieval.bm25_search import BM25Searcher
@@ -41,7 +42,8 @@ class RetrievalBaseline:
         if strategy not in BASELINES:
             raise ValueError("unknown baseline")
         started = perf_counter()
-        (directory / "chunks.json").write_bytes(canonical_bytes(chunks))
+        if not reuse_index:
+            (directory / "chunks.json").write_bytes(canonical_bytes(chunks))
         self.build_timings_ms["chunk_persistence"] = (perf_counter() - started) * 1000
         if strategy != "bm25":
             started = perf_counter()
@@ -67,16 +69,27 @@ class RetrievalBaseline:
             )
             self.build_timings_ms["embedding_model_load"] = (perf_counter() - started) * 1000
             embedder = EmbeddingService(model=model)
-            started = perf_counter()
-            vectors = embedder.embed_documents([chunk["text"] for chunk in chunks], batch_size)
-            self.build_timings_ms["document_embedding"] = (perf_counter() - started) * 1000
-            started = perf_counter()
-            store = VectorStore(vectors.shape[1], embedder.model_name)
-            store.add(vectors, chunks)
-            self.build_timings_ms["faiss_index"] = (perf_counter() - started) * 1000
-            started = perf_counter()
-            store.save(directory, name="research")
-            self.build_timings_ms["faiss_persistence"] = (perf_counter() - started) * 1000
+            if reuse_index:
+                started = perf_counter()
+                store = VectorStore.load(
+                    directory, name="research", expected_embedding_model=embedder.model_name
+                )
+                if [item["chunk_id"] for item in store.metadata] != [
+                    item["chunk_id"] for item in chunks
+                ]:
+                    raise ValueError("persisted index differs from the selected corpus")
+                self.build_timings_ms["faiss_load"] = (perf_counter() - started) * 1000
+            else:
+                started = perf_counter()
+                vectors = embedder.embed_documents([chunk["text"] for chunk in chunks], batch_size)
+                self.build_timings_ms["document_embedding"] = (perf_counter() - started) * 1000
+                started = perf_counter()
+                store = VectorStore(vectors.shape[1], embedder.model_name)
+                store.add(vectors, chunks)
+                self.build_timings_ms["faiss_index"] = (perf_counter() - started) * 1000
+                started = perf_counter()
+                store.save(directory, name="research")
+                self.build_timings_ms["faiss_persistence"] = (perf_counter() - started) * 1000
             self.vector = VectorSearcher(embedder, store)
             self.models["embedding"] = {
                 "identity": DEFAULT_EMBEDDING_MODEL, "requested_revision": embedding_revision,
