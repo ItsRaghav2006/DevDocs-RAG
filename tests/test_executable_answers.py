@@ -1,6 +1,7 @@
 """Synthetic code, correction and independent Docker enforcement checks."""
 import hashlib
 import os
+from functools import partial
 from unittest.mock import Mock
 
 import pytest
@@ -8,6 +9,20 @@ import pytest
 from src.evaluation.code_analysis import CodeBlock, analyze, code_blocks
 from src.evaluation.code_sandbox import _docker, run_sandbox
 from src.evaluation.executable_answers import FunctionalCheck, SavedCodeAnswer, executable_answer
+
+
+@pytest.fixture(autouse=True)
+def selected_sandbox_image(monkeypatch):
+    """Allow an explicitly selected local test image without changing production tags."""
+    image = os.environ.get("PHASE7_DOCKER_IMAGE")
+    if image:
+        selected = partial(run_sandbox, image=image)
+        monkeypatch.setattr(__import__(__name__, fromlist=["run_sandbox"]),
+                            "run_sandbox", selected)
+        monkeypatch.setattr("src.evaluation.executable_answers.run_sandbox", selected)
+
+
+FASTAPI_FIXTURE_VERSION = os.environ.get("PHASE7_FASTAPI_VERSION", "0.133.0")
 
 APP = (
     "from fastapi import FastAPI\napp = FastAPI()\n\n"
@@ -86,7 +101,7 @@ def test_correction_cannot_introduce_dependencies(monkeypatch):
 @pytest.mark.skipif(os.environ.get("PHASE7_DOCKER_TESTS") != "1",
                     reason="explicit local Docker execution test opt-in")
 @pytest.mark.parametrize(("code", "options", "expected"), [
-    (APP, {"imports": ["fastapi"], "requirements": {"fastapi": "0.128.0"},
+    (APP, {"imports": ["fastapi"], "requirements": {"fastapi": FASTAPI_FIXTURE_VERSION},
            "endpoint": {"app": "app", "path": "/answer", "status": 200,
                         "json_body": {"answer": 42}}}, ("passed", None)),
     (APP, {"requirements": {"fastapi": "0.0.0"}}, ("dependency_unavailable", None)),

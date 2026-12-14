@@ -15,7 +15,7 @@ retrieval quality, computational cost, provenance, and failure cases inspectable
 **v1.1.0 release candidate:** core document workflows are implemented; advanced
 verification and retrieval policies remain experimental. This trusted-machine
 application has no authentication or public-cloud deployment guarantee.
-See the [release audit](docs/phase10-release-audit.md) for verification and blockers.
+See the [final security validation](docs/phase10-security-final.md) for measured results, residual risks and release conditions.
 
 ## See the application
 

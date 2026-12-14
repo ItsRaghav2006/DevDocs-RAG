@@ -1,3 +1,5 @@
+> Current status: see [final security validation](phase10-security-final.md). Earlier results and approval text below are retained as historical records.
+
 # Phase 10 blocker remediation results
 
 Date: 2026-12-14. Verdict: **NOT READY for publication**. The three approved

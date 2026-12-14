@@ -99,3 +99,12 @@ The targeted suite passed 22 tests in 39.58 s, including all 11 tests that
 require a local Docker socket. The offline Linux backend suite passed 423 tests
 in 10.42 s, with those same 11 opt-in tests skipped and two third-party
 deprecation warnings. Ruff and staged Git whitespace checks passed.
+
+## Security-remediation image tests
+
+To test a patched local image without retagging production, set
+`PHASE7_DOCKER_IMAGE=devdocs-phase10-security:validated` and
+`PHASE7_FASTAPI_VERSION=0.133.0` alongside `PHASE7_DOCKER_TESTS=1`.
+The optional image/version overrides are test-only; all isolation, strict version
+checks and cleanup assertions remain enabled. Production API execution remains
+unavailable. See [final security validation](phase10-security-final.md).

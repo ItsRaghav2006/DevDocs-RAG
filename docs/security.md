@@ -1,3 +1,5 @@
+> Current status: see [final security validation](phase10-security-final.md). Earlier results and approval text below are retained as historical records.
+
 > Update: the three approved patches have now been tested. See [remediation results](phase10-remediation-results.md) for current results and newly found transitive blockers. Earlier findings below are historical.
 
 # Security audit and deployment boundaries

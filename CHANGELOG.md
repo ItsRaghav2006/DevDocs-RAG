@@ -38,3 +38,12 @@ See [the audit](docs/phase10-release-audit.md). Phase 9 research is not merged.
 
 - Initial local FastAPI/React application: KBs, document ingestion/indexing, hybrid
   search and grounded Ollama answers with source citations and persistent storage.
+
+### Final security remediation follow-up
+
+- Applied approved Python and Debian updates in an offline isolated image; all
+  27 artifact hashes verified. Added Linux dependency constraints and OS version floors.
+- Validated 428 Linux tests and 22 Docker sandbox tests, cached model/index parity,
+  clean-source packaging and all three Edge regressions.
+- Documented remaining Debian and pip-vendored advisories without suppression or
+  claiming public-deployment security. See [final findings](docs/phase10-security-final.md).
