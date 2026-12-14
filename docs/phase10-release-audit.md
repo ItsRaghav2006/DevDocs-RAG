@@ -71,15 +71,15 @@ This is not a published release or a claim of production readiness.
 | Offline execution unit file | **11 passed, 11 skipped, 0.36 s**; skipped cases explicitly require Docker opt-in |
 | Ruff | **All checks passed!** |
 | Frontend lint/build | Passed after bundle split, npm fixes and test updates |
-| Chat Edge regression | Passed long Markdown, citations, expanded/collapsed sources, scrolling and 320Ã—480 through desktop layouts |
+| Chat Edge regression | Passed long Markdown, citations, expanded/collapsed sources, scrolling and 320×480 through desktop layouts |
 | Documents Edge regression | Passed initial-load/upload overlap, polling/refresh overlap, rapid KB switching and failure recovery |
-| Lab Edge integration | Passed actual catalog/export, snapshots/migration, versioned BM25, controlled verified Chat/vector diagnostics; all seven routes at 768Ã—1024 and 390Ã—800 without horizontal overflow |
+| Lab Edge integration | Passed actual catalog/export, snapshots/migration, versioned BM25, controlled verified Chat/vector diagnostics; all seven routes at 768×1024 and 390×800 without horizontal overflow |
 | Clean frontend install | `npm.cmd ci --offline --ignore-scripts`, lint and build passed using existing cache in a source-only snapshot; no runtime KB data copied |
 | Clean backend packaging | Offline Hatchling wheel build passed; required modules present; version 1.1.0 imports passed from the wheel outside the checkout |
 | Compose | Base, Lab overlay and test overlay `config --quiet` passed |
 | CI YAML | Parsed using existing PyYAML; backend/frontend jobs and commands checked; hosted execution pending |
 | Mermaid | All **eight diagrams rendered** in headless Edge with Mermaid 11.12.2, strict mode; GitHub-specific visual acceptance remains manual |
-| Screenshots | Ten genuine PNGs validated; nine desktop 1440Ã—900, one mobile 390Ã—800; gallery captions distinguish fixtures |
+| Screenshots | Ten genuine PNGs validated; nine desktop 1440×900, one mobile 390×800; gallery captions distinguish fixtures |
 | Git/secret checks | Whitespace and integrity checks passed; scoped current/outgoing-history credential/artifact scan found no matches; not a comprehensive secret-scanner guarantee |
 
 The native abort's precise runtime cause is not established. No Windows protection
