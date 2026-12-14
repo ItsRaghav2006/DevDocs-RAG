@@ -1,0 +1,40 @@
+# Changelog
+
+## v1.1.0 — release candidate, unpublished
+
+### Added
+
+- Offline reproducible corpus/benchmark schemas, retrieval metrics, baseline runners,
+  provenance, checkpoints, external dataset adapters and controlled comparisons.
+- Optional structured retrieval traces and bounded API diagnostics.
+- Opt-in structure-aware chunking, context selection, adaptive retrieval/recovery,
+  resource-aware inference and selective reranking for offline experimentation.
+- Claim-level static checks, bounded correction, partial answers and abstention.
+- Immutable versioned source snapshots, edition-scoped retrieval and comparison.
+- Explicitly authorized offline Python/FastAPI sandbox checks.
+- Evaluation Lab and integrated diagnostics, provenance and verified-answer UI.
+
+### Release preparation
+
+- Professional setup, architecture, security and API documentation; eight Mermaid
+  workflow diagrams and genuine, clearly labeled Edge screenshots.
+- Lazy-loaded Chat to reduce initial JavaScript; compatible frontend dependency
+  security fixes; supported Node 24 GitHub Actions runtimes.
+- Consistent application/package version metadata and generated-output exclusions.
+- Corrected stale documentation about legacy source resolution.
+
+### Known blockers
+
+Backend dependency advisories, post-reboot exact-environment regression/sandbox
+verification, final hosted CI/diagram review, and project-wide licensing decision.
+See [the audit](docs/phase10-release-audit.md). Phase 9 research is not merged.
+
+## v1.0.1
+
+- Chat composer no longer overlaps long answers or expanded source passages.
+- Dedicated conversation scrolling and responsive layout regression coverage.
+
+## v1.0.0
+
+- Initial local FastAPI/React application: KBs, document ingestion/indexing, hybrid
+  search and grounded Ollama answers with source citations and persistent storage.

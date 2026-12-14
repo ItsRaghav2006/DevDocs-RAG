@@ -2,7 +2,7 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 
 const profile = await mkdtemp(join(tmpdir(), 'devdocs-evaluation-'))
 const edgePath = process.env.EDGE_PATH ?? join(
@@ -75,11 +75,24 @@ try {
   }
   await requestJson('/health')
   await requestJson('/knowledge-bases', { id, name: 'Phase 8 Browser Fixture '+id })
-  const uploadId = execFileSync('docker', ['exec', 'devdocs-phase8-browser', 'python', '-c',
+  // An explicit isolated root also supports the local API without Docker.
+  // This creates only the intact-upload fixture needed by legacy migration.
+  const fixtureRoot = process.env.DEVDOCS_PHASE8_KB_ROOT
+  const fixtureCode =
     'from pathlib import Path; import hashlib, sys; from src.knowledge_base_records import DocumentStore; '+
-    's=DocumentStore(Path("/app/data/kbs")/sys.argv[1]); b=b"An intact legacy compass document."; '+
+    's=DocumentStore(Path(sys.argv[1])/sys.argv[2]); b=b"An intact legacy compass document."; '+
     'r=s.create("legacy.txt",".txt",hashlib.sha256(b).hexdigest(),len(b)); '+
-    '(s.directory/r.internal_filename).write_bytes(b); print(r.id)', id], { encoding: 'utf8' }).trim()
+    '(s.directory/r.internal_filename).write_bytes(b); print(r.id)'
+  if (fixtureRoot) {
+    const expected = resolve('..', 'data', 'research', 'phase10', 'browser-kbs')
+    assert(resolve(fixtureRoot) === expected, 'Local fixture root must be the isolated Phase 10 directory')
+  }
+  const uploadId = fixtureRoot
+    ? execFileSync('python', ['-c', fixtureCode, fixtureRoot, id], {
+      encoding: 'utf8', cwd: resolve('..'),
+    }).trim()
+    : execFileSync('docker', ['exec', 'devdocs-phase8-browser', 'python', '-c',
+      fixtureCode, '/app/data/kbs', id], { encoding: 'utf8' }).trim()
   await requestJson(kbPath+'/versions', {
     ...scope, source: 'guide.md', text: sentence, document_key: 'compass',
   })
@@ -166,7 +179,7 @@ try {
   await rpc('Runtime.enable')
   await rpc('Fetch.enable', { patterns: [{ urlPattern: 'http://localhost:8000/*' }] })
   await rpc('Emulation.setDeviceMetricsOverride', {
-    width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false,
+    width: 1440, height: 900, deviceScaleFactor: 1, mobile: false,
   })
 
   await goto('/evaluation', 'Evaluation Lab')
@@ -185,6 +198,7 @@ try {
 
   await goto('/knowledge-bases', 'Knowledge Bases')
   await wait(text('Phase 8 Browser Fixture'))
+  await capture('02-knowledge-bases')
   await click('summary', 'Documentation versions and provenance')
   await choose('Snapshot knowledge base', id)
   await wait(text('example 1.0.0'))
@@ -269,6 +283,7 @@ try {
   await choose('Compare to', '2.0.0')
   await send('Compare the compass directions')
   await wait(text('Verification · abstain'))
+  await capture('09-version-comparison-fixture')
   assert(mockPaths.includes(kbPath+'/versions/ask'), 'Edition comparison did not request the version API')
   console.log('PASS verified Chat, correction history, citation provenance, comparison and saved settings')
 
@@ -293,6 +308,19 @@ try {
   await wait(text('Retrieval quality'))
   await capture('08-evaluation-lab-mobile')
   assert(await evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Lab overflows mobile viewport')
+  for (const [width, height] of [[768, 1024], [390, 800]]) {
+    await rpc('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true })
+    for (const [path, heading] of [
+      ['/', 'Dashboard'], ['/knowledge-bases', 'Knowledge Bases'], ['/documents', 'Documents'],
+      ['/search', 'Search'], ['/chat', 'AI Chat'], ['/evaluation', 'Evaluation Lab'],
+      ['/settings', 'Settings'],
+    ]) {
+      await goto(path, heading)
+      assert(await evaluate('document.documentElement.scrollWidth <= innerWidth'),
+        `${path} overflows ${width}x${height}`)
+    }
+    console.log(`PASS all seven routes at ${width}x${height} without horizontal overflow`)
+  }
 } finally {
   ws?.close()
   edge.kill()

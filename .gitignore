@@ -37,3 +37,7 @@ huggingface_cache/
 *.onnx
 .idea/
 .vscode/
+
+# Local release-audit output and downloaded research dependencies
+/.vite/
+/research/**/wheelhouse/

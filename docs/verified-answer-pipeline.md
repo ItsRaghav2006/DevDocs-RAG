@@ -37,8 +37,8 @@ to make a claim pass. Model refusal and unsupported answers do not become eviden
 
 ## Policy and API
 
-`DecisionPolicy`: `max_corrections=1` (0–2), `timeout_seconds=120` (up to 300),
-`context_tokens=1200` (64–8000), `allow_partial=true`. Provider calls share one absolute
+`DecisionPolicy`: `max_corrections=1` (0â€“2), `timeout_seconds=120` (up to 300),
+`context_tokens=1200` (64â€“8000), `allow_partial=true`. Provider calls share one absolute
 request deadline, rather than granting each retry a new timeout. Callbacks must
 accept `deadline=`; the existing `OllamaProvider.generate` does. Synchronous callbacks
 that ignore deadlines cannot be forcibly interrupted; over-budget responses are
@@ -55,15 +55,16 @@ selected sources and resource metrics. Operational pipeline failures are represe
 as structured abstention responses (HTTP 200); request validation and unknown KB
 errors retain appropriate HTTP errors. Existing endpoints are unaffected.
 
-**Legacy-index limitation:** the endpoint does not have an authenticated original
-document snapshot loader. Sources lacking independently verifiable hashes/character
-ranges remain metadata-only and cannot pass strict full/partial support. In that
-case it conservatively abstains and avoids wasteful correction. It never treats a
-retrieved passage as its own independently authenticated original. The programmatic
-pipeline accepts trusted `source_texts` for provenance-enabled contexts. Making all
-legacy indexes eligible needs a separately reviewed snapshot/provenance integration;
-this phase does not rebuild or migrate them. Thus the opt-in endpoint is safe for
-diagnostics but is not a replacement for baseline Chat on legacy indexes.
+**Legacy source handling (updated for Phase 6):** the API now calls
+`resolve_legacy` using the selected KB's original uploads. It resolves only intact,
+unambiguous originals whose stored upload hash and retrieved text correspondence
+can be checked. It never uses a retrieved passage as its own authenticated original.
+Sources that cannot be independently resolved remain metadata-only and cause
+conservative abstention under strict checks. In particular, the built-in corpus
+need not have uploaded-original records and is not silently migrated or rebuilt.
+The programmatic pipeline still accepts independently supplied `source_texts`.
+Versioned snapshots and explicit intact-upload migration provide a separate,
+opt-in source path; see [version-aware RAG](version-aware-rag.md).
 
 ## Evaluation and resources
 
@@ -114,4 +115,4 @@ content preservation, not semantic equivalence. Conflicts may be heuristic false
 positives; strict checks may abstain on correct paraphrases. No held-out evaluation,
 large benchmark, models, index builds, data migration or frontend integration was
 performed. This completes the experimental correction/abstention components, with
-the legacy provenance limitation above explicitly unresolved.
+legacy-source availability limits preserved and later snapshot integration documented above.

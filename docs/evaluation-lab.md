@@ -100,7 +100,7 @@ The existing Chat and Documents regressions remain independently runnable.
 The full isolated Linux suite reported **427 passed, 11 skipped and two
 third-party deprecation warnings**. The skips are the existing offline execution
 tests that require Docker socket access. The Phase 8 Edge regression and both
-existing Edge regressions passed, including the 320×480 Chat layout. Frontend
+existing Edge regressions passed, including the 320Ã—480 Chat layout. Frontend
 lint, the production build, Ruff and Git whitespace checks passed. Vite warned
 that the main minified chunk is 525.47 kB. Chat model responses and live ranker
 diagnostics in Edge were controlled fixtures; snapshots, migration, versioned
@@ -109,3 +109,14 @@ BM25, report selection and export used the isolated API.
 Screenshots are saved locally under `data/research/phase8-screenshots/`.
 Files named `fixture` depict controlled responses. The Lab screenshots use
 saved Phase 4E measurements.
+
+## Phase 10 verification update
+
+The expanded browser integration instructions, including an explicitly isolated
+local Python API option, are in [the frontend guide](../ui/README.md#browser-regressions).
+The integration now checks all seven routes at tablet and mobile sizes. Current
+screenshots and their fixture boundaries are in [the gallery](screenshots/README.md).
+Chat is lazy-loaded: the initial JavaScript chunk is 386.32 kB (120.41 kB gzip),
+with a separate 139.18 kB Chat chunk. The earlier 525.47 kB warning above describes
+the historical Phase 8 build, not the current bundle. See [the release audit](phase10-release-audit.md)
+for current tests and the post-reboot Docker limitation.

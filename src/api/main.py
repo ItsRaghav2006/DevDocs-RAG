@@ -297,7 +297,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="DevDocs RAG",
-    version="0.1.0",
+    version="1.1.0",
     description="Hybrid developer-documentation search and cited Q&A system.",
     lifespan=lifespan,
 )
