@@ -1,3 +1,5 @@
+> Update: the three approved patches have now been tested. See [remediation results](phase10-remediation-results.md) for current results and newly found transitive blockers. Earlier findings below are historical.
+
 # Security audit and deployment boundaries
 
 Audit date: 2026-12-14. This is a scoped repository/dependency audit, not a
