@@ -12,13 +12,15 @@ answers with source citations. It combines FastAPI, a React/Vite workspace,
 hybrid retrieval, and local Ollama inference. An offline evaluation layer makes
 retrieval quality, computational cost, provenance, and failure cases inspectable.
 
-**v1.1.0 release candidate:** core document workflows are implemented; advanced
+**v1.1.0 trusted-local source release:** core document workflows are implemented; advanced
 verification and retrieval policies remain experimental. This trusted-machine
 application has no authentication or public-cloud deployment guarantee.
 See the [final security validation](docs/phase10-security-final.md) for measured results, residual risks and release conditions.
 The [release verification report](docs/final-release-verification.md) records the manual findings and regression results. The [acceptance guide](docs/manual-acceptance-v1.1.0.md) describes isolated local review.
 The image retains unfixed OS and pip-vendored advisories; the validated offline
 installation is not a security clearance for arbitrary networked builds or public deployment.
+Post-fix live Ollama regression was deferred because available RAM was insufficient;
+automated provider regressions passed. Historical live results are not post-fix verification.
 
 ## See the application
 
@@ -123,8 +125,8 @@ $body = @{ question = 'How is this API configured?'; top_k = 5 } | ConvertTo-Jso
 Invoke-RestMethod -Method Post -Uri "http://localhost:8000/knowledge-bases/$kb/ask" -ContentType application/json -Body $body
 ```
 
-[Installation and effective configuration](docs/setup.md) ?
-[API and errors](docs/api.md) ? [Frontend and routing](ui/README.md)
+[Installation and effective configuration](docs/setup.md) ·
+[API and errors](docs/api.md) · [Frontend and routing](ui/README.md)
 
 ## Measured retrieval results
 
@@ -145,9 +147,9 @@ Dense was the strongest tested external strategy at nDCG@10. Later adaptive
 experiments did not establish superiority over hybrid RRF. Different corpus,
 cutoff, threading and candidate protocols must not be pooled into one score.
 
-[FastAPI protocol/results](docs/phase1e-baseline-results.md) ?
-[External results](docs/external-baseline-results.md) ?
-[Adaptive comparison](docs/development-retrieval-comparison.md) ?
+[FastAPI protocol/results](docs/phase1e-baseline-results.md) ·
+[External results](docs/external-baseline-results.md) ·
+[Adaptive comparison](docs/development-retrieval-comparison.md) ·
 [Refinement and settled cost](docs/adaptive-policy-refinement.md)
 
 ## Testing and reproducibility
@@ -212,9 +214,9 @@ No research superiority or production readiness is claimed.
 
 ## Documentation and attribution
 
-[Architecture](docs/architecture.md) ? [Security](docs/security.md) ?
-[Release notes](docs/release-v1.1.0.md) ? [Changelog](CHANGELOG.md) ?
-[Evaluation methodology](docs/evaluation.md) ? [Lab reproduction](docs/evaluation-lab.md)
+[Architecture](docs/architecture.md) · [Security](docs/security.md) ·
+[Release notes](docs/release-v1.1.0.md) · [Changelog](CHANGELOG.md) ·
+[Evaluation methodology](docs/evaluation.md) · [Lab reproduction](docs/evaluation-lab.md)
 
 **License status:** no project-wide license grant is currently present. Do not
 assume an open-source license has been assigned. Dependencies and datasets retain

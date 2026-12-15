@@ -60,11 +60,33 @@ The API does not run pip. The validated installation used verified artifacts
 offline. Publishing the image or changing the deployment scope requires explicit
 risk review. Scope is loopback, one API process and trusted local users.
 
-**Publication remains pending** explicit owner authorization and acceptance of
-the documented residual risks. The required license decision is separate.
-Apache-2.0 requires ownership and contribution permission confirmation. Retain
-third-party notices and omit external corpus rows and model files. A
-source-available publication without a project license grant should be described
-as such. The [acceptance and publication guide](manual-acceptance-v1.1.0.md)
-contains the gated Git commands. Hosted CI for the new commit is pending an
-approved push.
+The maintainer explicitly authorized trusted-local source publication and accepted
+the documented non-blocking residual risks on December 15, 2026. Repository
+licensing remains unchanged; no Apache-2.0 or other project-wide grant is assigned.
+Third-party notices are retained; external corpus rows and model files are excluded. The [acceptance and publication guide](manual-acceptance-v1.1.0.md)
+records the earlier isolated acceptance procedure. Hosted CI remains a required gate before merging.
+
+## Final publication follow-up (December 15, 2026)
+
+- Confirmed and removed the empty generic Search Results panel in versioned mode;
+  edition results keep their own empty state and pending searches have an accessible
+  status message. The Edge regression asserts the generic panel is absent.
+- Edge again verified actual version-scoped BM25, saved settings payloads, all five
+  saved reports, incompatible-history warnings, JSON export and responsive routes.
+  Model responses remain fixtures. The harness now permits a separate container
+  name and waits for the result heading, rather than an edition picker label.
+- Linux current-source backend regression and Ruff passed again. The first test
+  invocation lacked `/app` on Python's path; corrected isolated configuration
+  explicitly selects the mounted current source. No production source workaround
+  was needed. Frontend lint and production build passed.
+- Available host memory was approximately 1.8–2.4 GiB with no resident Ollama
+  model. No live inference was forced. Post-fix standard/verified and edition
+  comparison live Ollama regressions remain deferred; passing automated tests do
+  not establish live-model semantic accuracy.
+- The retained advisory inventory and applicability review were checked, not
+  replaced with a claim of a clean scan. No new dependencies were downloaded.
+
+Publication is limited to source, documentation, small fixtures and sanitized
+aggregate reports. Original application data, the separate research branch and
+unrelated starter assets are preserved. CI success, exact merged/tagged commit
+verification and GitHub rendering are publication gates checked after pushing.

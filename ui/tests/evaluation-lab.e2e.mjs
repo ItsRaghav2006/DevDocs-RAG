@@ -91,7 +91,7 @@ try {
     ? execFileSync('python', ['-c', fixtureCode, fixtureRoot, id], {
       encoding: 'utf8', cwd: resolve('..'),
     }).trim()
-    : execFileSync('docker', ['exec', 'devdocs-phase8-browser', 'python', '-c',
+    : execFileSync('docker', ['exec', process.env.DEVDOCS_PHASE8_CONTAINER ?? 'devdocs-phase8-browser', 'python', '-c',
       fixtureCode, '/app/data/kbs', id], { encoding: 'utf8' }).trim()
   await requestJson(kbPath+'/versions', {
     ...scope, source: 'guide.md', text: sentence, document_key: 'compass',
@@ -256,13 +256,18 @@ try {
     'Search should opt out of browser autofill')
   await setValue('#search-query', 'compass')
   await evaluate('document.querySelector("main form").requestSubmit()')
+  await wait('Array.from(document.querySelectorAll("h2")).some(e => e.textContent.trim() === "Edition results")')
   await wait(text('example 2.0.0 · rev2'))
   assert(versionedSearchRequest.top_k === 3, 'Versioned Search did not use saved Top K')
+  assert(await evaluate('Array.from(document.querySelectorAll("h2")).every(e => e.textContent.trim() !== "Search Results")'),
+    'Versioned search must not render an empty generic Search Results panel')
   await choose('Retrieval strategy', 'vector')
   await evaluate('document.querySelector("main form").requestSubmit()')
   await wait(text('This knowledge base has no search index yet'))
   await evaluate('document.querySelector("main form").requestSubmit()')
   await wait(text('Capture diagnostic replay'))
+  assert(await evaluate('Array.from(document.querySelectorAll("h2")).some(e => e.textContent.trim() === "Search Results")'),
+    'Ordinary vector search must preserve its results panel')
   assert(searchRequest.top_k === 3, 'Search did not use saved Top K')
   await click('button', 'Capture diagnostic replay')
   await wait(text('dense · 1 candidates'))

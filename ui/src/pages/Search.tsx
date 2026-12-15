@@ -175,7 +175,7 @@ export default function Search() {
         {error && <p role="alert" className="mt-4 text-sm text-red-300">{error}</p>}
       </div>
 
-      <section aria-live="polite" aria-busy={searching}
+      {mode !== 'versioned' && <section aria-live="polite" aria-busy={searching}
         className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
         <h2 className="text-sm font-semibold text-white">Search Results</h2>
         {searching && <p className="mt-3 text-sm text-slate-400">Searching documentation...</p>}
@@ -195,7 +195,8 @@ export default function Search() {
         {result && <p className="mt-4 text-xs text-slate-400">
           {Object.entries(result.timings_ms).map(([stage, ms]) => stage + ' ' + Math.round(ms) + ' ms').join(' | ')}
         </p>}
-      </section>
+      </section>}
+      {mode === 'versioned' && searching && <p role="status" className="text-sm text-slate-400">Searching documentation editions...</p>}
       {scoped && <section className={panelClass+' space-y-3'}>
         <h2 className="font-semibold">Edition results</h2>
         <p className="text-sm text-slate-400">{scoped.reason.replaceAll('_', ' ')}</p>

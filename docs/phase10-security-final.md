@@ -176,3 +176,29 @@ screenshots are retained. No additional binary/model/image downloads, Phase 9
 research, push, merge, tag, release publication or unrelated-service modification
 occurred. Apache-2.0 remains unassigned. Review [the changelog](../CHANGELOG.md)
 and [approved artifact manifest](security-remediation-manifest.json) before publication.
+
+## Maintainer disposition for v1.1.0 source publication (December 15, 2026)
+
+The maintainer explicitly accepted the documented non-blocking residual risks for
+this trusted-local portfolio/research **source** release. This resolves the risk
+acceptance gate above; it does not remove any scanner finding or approve public
+hosting. No unresolved remotely exploitable HIGH/CRITICAL path was identified in
+the supported request handlers during this review. Absence of an identified path
+is not proof of absence, and privileged operator workflows remain outside scope.
+
+The certificate-store advisory is real: [Debian's CVE-2026-144304 record](https://security-tracker.debian.org/tracker/CVE-2026-144304)
+describes TLS interception through compromised CA intermediates. The affected
+copy in the retained scan is pip's vendor bundle, not the patched standalone
+application certifi. The API does not run package installation. Do not mistake
+this scope distinction for safe arbitrary networked pip use. [MessagePack's advisory](https://github.com/advisories/GHSA-6v7p-g79w-8964)
+requires unpacking untrusted input and reusing a failed unpacker; no such API
+path uses pip's copy. [The util-linux vendor advisory](https://github.com/util-linux/util-linux/security/advisories/GHSA-m25x-3hj9-m26f)
+requires privileged mount-helper/hook conditions, which the API does not expose.
+The family-by-family review above remains the disposition of all reported HIGHs;
+there is no blanket waiver for other deployments or future code paths.
+
+The previous scan is retained as dated evidence, not a new vulnerability-free
+attestation. No further remediation, dependency download or scan suppression was
+performed. Licensing is unchanged and no project-wide grant is assigned. The
+owner authorized publication without assigning Apache-2.0. Post-fix live Ollama
+regression is deferred for RAM constraints as disclosed in the release notes.

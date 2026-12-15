@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.1.0 — release candidate, unpublished
+## v1.1.0 — 2026-12-15
 
 ### Added
 
@@ -23,11 +23,13 @@
 - Consistent application/package version metadata and generated-output exclusions.
 - Corrected stale documentation about legacy source resolution.
 
-### Known blockers
+### Release scope and residual risks
 
-Backend dependency advisories, post-reboot exact-environment regression/sandbox
-verification, final hosted CI/diagram review, and project-wide licensing decision.
-See [the audit](docs/phase10-release-audit.md). Phase 9 research is not merged.
+Trusted-local portfolio/research source release with maintainer acceptance of the
+documented residual security risks. No public deployment or semantic-verification
+guarantee; no repository license grant is added. Phase 9 remains separate.
+Post-fix live Ollama regression was deferred for insufficient free RAM; deterministic
+generation/correction regressions passed. See [final verification](docs/final-release-verification.md).
 
 ### Manual acceptance fixes
 
@@ -35,11 +37,21 @@ See [the audit](docs/phase10-release-audit.md). Phase 9 research is not merged.
   is available, using the existing bounded correction and citation checks.
 - Edition comparison reserves part of the shared deadline for each edition and
   keeps each answer and correction scoped to its own evidence.
+- Versioned Search no longer displays a redundant empty generic results panel.
 - Search uses dark input controls. Chat and versioned Search show readable
   labels. Saved Top K applies across Search and Chat, and verified policy
   defaults remain attached to verified requests.
 - Evaluation Lab ships five sanitized saved aggregates with compatibility
   warnings and validated JSON export.
+
+### Final security remediation follow-up
+
+- Applied approved Python and Debian updates in an offline isolated image; all
+  27 artifact hashes verified. Added Linux dependency constraints and OS version floors.
+- Validated 428 Linux tests and 22 Docker sandbox tests, cached model/index parity,
+  clean-source packaging and all three Edge regressions.
+- Documented remaining Debian and pip-vendored advisories without suppression or
+  claiming public-deployment security. See [final findings](docs/phase10-security-final.md).
 
 ## v1.0.1
 
@@ -50,12 +62,3 @@ See [the audit](docs/phase10-release-audit.md). Phase 9 research is not merged.
 
 - Initial local FastAPI/React application: KBs, document ingestion/indexing, hybrid
   search and grounded Ollama answers with source citations and persistent storage.
-
-### Final security remediation follow-up
-
-- Applied approved Python and Debian updates in an offline isolated image; all
-  27 artifact hashes verified. Added Linux dependency constraints and OS version floors.
-- Validated 428 Linux tests and 22 Docker sandbox tests, cached model/index parity,
-  clean-source packaging and all three Edge regressions.
-- Documented remaining Debian and pip-vendored advisories without suppression or
-  claiming public-deployment security. See [final findings](docs/phase10-security-final.md).
