@@ -151,6 +151,7 @@ export default function Search() {
                 id="search-query"
                 ref={queryRef}
                 type="text"
+                autoComplete="off"
                 disabled={searching}
                 maxLength={10000}
                 value={query}
@@ -199,17 +200,17 @@ export default function Search() {
         <h2 className="font-semibold">Edition results</h2>
         <p className="text-sm text-slate-400">{scoped.reason.replaceAll('_', ' ')}</p>
         {scoped.groups.map(group => <div key={group.scope.version} className="space-y-2">
-          <h3 className="font-medium text-blue-300">{group.scope.library} {group.scope.version} ? {group.scope.source_revision}</h3>
+          <h3 className="font-medium text-blue-300">{group.scope.library} {group.scope.version} · {group.scope.source_revision}</h3>
           {group.potentially_outdated && <p className="text-xs text-amber-300">A newer stable edition is registered.</p>}
           {!group.results.length && <p>No matching passages.</p>}
-          {group.results.map(hit => <details key={hit.chunk_id}><summary className="cursor-pointer">{hit.source} ? score {hit.score.toFixed(3)}{group.lifecycle_evidence.includes(hit.chunk_id) && ' ? lifecycle language'}</summary><p className="whitespace-pre-wrap break-words text-sm text-slate-300">{hit.text}</p></details>)}
+          {group.results.map(hit => <details key={hit.chunk_id}><summary className="cursor-pointer">{hit.source} · score {hit.score.toFixed(3)}{group.lifecycle_evidence.includes(hit.chunk_id) && ' · lifecycle language'}</summary><p className="whitespace-pre-wrap break-words text-sm text-slate-300">{hit.text}</p></details>)}
         </div>)}
       </section>}
       <section className={panelClass+' space-y-3'}>
         <h2 className="font-semibold">Retrieval diagnostics</h2>
         <p className="text-sm text-slate-400">Capture a separate diagnostic replay for vector or hybrid results. Adaptive, recovery and selective reranking traces are available in the <Link to="/evaluation" className="text-blue-300 underline">Evaluation Lab</Link>.</p>
         {submitted && submitted.query.length <= 1000 && <button type="button" onClick={() => void loadDiagnostics()}
-          disabled={tracePending} className={buttonClass}>{tracePending ? 'Capturing trace?' : 'Capture diagnostic replay'}</button>}
+          disabled={tracePending} className={buttonClass}>{tracePending ? 'Capturing trace…' : 'Capture diagnostic replay'}</button>}
         {submitted && submitted.query.length > 1000 && <p>Diagnostics are limited to 1,000 query characters.</p>}
         {traceStatus && <p role="alert" className="text-red-300">{traceStatus}</p>}
         {diagnostics && <TracePanel stages={diagnostics} />}

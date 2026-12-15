@@ -248,14 +248,14 @@ export default function Chat() {
           answerable: verified.decision !== 'abstain', sources: verified.sources,
           verified, edition: scope,
         })
+        const { top_k, ...policy } = preferences()
         if (mode === 'standard') {
           const response: AskResponse = await askService.askKnowledgeBase(
-            selectedKbId, { question: trimmedQuestion, top_k: 5 }, request.signal,
+            selectedKbId, { question: trimmedQuestion, top_k }, request.signal,
           )
           messagesFromAnswer.push({ id: createMessageId(), role: 'assistant', content: response.answer,
             answerable: response.answerable, sources: response.sources })
         } else {
-          const { top_k, ...policy } = preferences()
           const config = { signal: request.signal, timeout: policy.timeout_seconds*1000+15_000 }
           if (mode === 'verified') {
             const { data } = await api.post<Verified>('/ask/verified',
@@ -267,7 +267,7 @@ export default function Chat() {
                 library: edition.library || null, versions: [edition.first, edition.second].filter(Boolean),
                 compare: Boolean(edition.second), unspecified: 'highest_stable' }, config)
             for (const [index, group] of data.selection.groups.entries()) {
-              const scope = group.scope.library+' '+group.scope.version+' ? '+group.scope.release_id
+              const scope = group.scope.library+' '+group.scope.version+' · '+group.scope.release_id
               const answer = data.answers[index]
               messagesFromAnswer.push(answer ? toMessage(answer, scope) : {
                 id: createMessageId(), role: 'assistant', content: 'Edition answer unavailable within the request deadline.', edition: scope,

@@ -9,14 +9,31 @@ from src.generation.grounded import REFUSAL
 from src.generation.verified_qa import DecisionPolicy, run_verified_qa
 
 
-def run(answers, text="FastAPI validates bodies.", **kwargs):
+def run(answers, text="FastAPI validates bodies.", question="What does FastAPI do?", **kwargs):
     source = {"chunk_id": "c", "doc_id": "d", "source": "d.md", "text": text,
               "score": 1, "source_sha256": hashlib.sha256(text.encode()).hexdigest(),
               "source_start_char": 0, "source_end_char": len(text)}
     model = Mock(side_effect=answers)
-    result = run_verified_qa("What does FastAPI do?", lambda: [source], model,
+    result = run_verified_qa(question, lambda: [source], model,
                              source_texts={"d": text}, **kwargs)
     return result, model
+
+
+@pytest.mark.parametrize("draft", [REFUSAL, "The maximum upload size is 100 MB. [S1]"])
+def test_false_premise_can_be_corrected_from_verified_evidence(draft):
+    stated_limit = "The maximum upload size is 25 MB."
+    result, model = run([draft, stated_limit + " [S1]"], text=stated_limit,
+                        question="Is the maximum upload size 100 MB?")
+    assert result.decision == "full" and result.answer == stated_limit + " [S1]"
+    assert result.corrections[0].accepted and model.call_count == 2
+    assert "incorrect assumption" in model.call_args_list[0].args[0]
+    assert "wording verbatim" in model.call_args_list[1].args[0]
+
+
+def test_unanswerable_question_still_abstains_after_bounded_recheck():
+    result, model = run([REFUSAL, REFUSAL], question="Which encryption algorithm is used?")
+    assert result.decision == "abstain" and result.answer == REFUSAL
+    assert model.call_count == 2 and not result.corrections[0].accepted
 
 
 def test_targeted_correction_reverified_and_bounded():
@@ -81,7 +98,7 @@ def test_wrong_signature_cannot_be_accepted():
 
 def test_labeled_fixture_decisions_and_exports(tmp_path):
     good, _ = run(["FastAPI validates bodies. [S1]"])
-    absent, _ = run([REFUSAL])
+    absent, _ = run([REFUSAL, REFUSAL], question="Which database backs the API?")
     metrics = decision_metrics({"answerable": good, "missing": absent},
                                {"answerable": True, "missing": False})
     assert metrics["false_acceptance_rate"] == metrics["false_abstention_rate"] == 0

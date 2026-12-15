@@ -29,6 +29,18 @@ Backend dependency advisories, post-reboot exact-environment regression/sandbox
 verification, final hosted CI/diagram review, and project-wide licensing decision.
 See [the audit](docs/phase10-release-audit.md). Phase 9 research is not merged.
 
+### Manual acceptance fixes
+
+- Verified Chat can reconsider an initial refusal when independently checked source text
+  is available, using the existing bounded correction and citation checks.
+- Edition comparison reserves part of the shared deadline for each edition and
+  keeps each answer and correction scoped to its own evidence.
+- Search uses dark input controls. Chat and versioned Search show readable
+  labels. Saved Top K applies across Search and Chat, and verified policy
+  defaults remain attached to verified requests.
+- Evaluation Lab ships five sanitized saved aggregates with compatibility
+  warnings and validated JSON export.
+
 ## v1.0.1
 
 - Chat composer no longer overlaps long answers or expanded source passages.

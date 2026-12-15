@@ -77,7 +77,11 @@ and verified source snapshots. Side-by-side output leaves the comparison visible
 without asking the model to merge facts across editions. The shared request
 deadline covers both groups. Each group's response includes phase 5 verification,
 correction and abstention reports. Claims explicitly naming another edition fail
-the scope check, including during correction. Scope parsing and claim verification
+the scope check, including during correction. Comparison divides the remaining
+shared deadline among the editions still to answer. A slow first edition therefore
+gets a bounded slice, and unused time remains available to later editions.
+Edition instructions are included in generation and correction; retrieval and
+evidence checks use the original question and only that edition's passages. Scope parsing and claim verification
 remain bounded heuristics and do not prove compatibility.
 
 An older local stable edition receives a `potentially_outdated` diagnostic.

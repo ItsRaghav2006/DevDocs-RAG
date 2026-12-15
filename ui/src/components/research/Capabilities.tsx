@@ -48,7 +48,7 @@ export default function Capabilities({ settings = false }: { settings?: boolean 
       try { savePreferences(values); setMessage('Saved for this browser.') }
       catch (err) { setInvalid(true); setMessage(errorText(err)) }
     }}>
-      <p className="text-sm text-slate-300">Request defaults for verified Chat and Search. CPU and memory settings for saved experiments appear in the Lab.</p>
+      <p className="text-sm text-slate-300">Top K applies to Search and all Chat modes. Context budget, timeout and correction attempts apply to verified answers.</p>
       <div className="grid gap-3 sm:grid-cols-2">{(Object.keys(limits) as (keyof Preferences)[]).map(key =>
         <label className="grid gap-1 text-xs" key={key}>{key.replaceAll('_', ' ')}
           <input className={fieldClass} required type="number" min={limits[key][0]} max={limits[key][1]}

@@ -81,7 +81,15 @@ def test_bundled_preview_passes_the_api_contract_without_local_artifacts(monkeyp
     app.include_router(router)
     client = TestClient(app)
     catalog = client.get("/evaluation/experiments").json()
-    assert [report["id"] for report in catalog["experiments"]] == ["phase4e"]
+    assert [report["id"] for report in catalog["experiments"]] == [
+        "phase4e", "phase4f", "scifact", "stackoverflowqa", "verified-qa-smoke",
+    ]
+    for entry in catalog["experiments"]:
+        export = client.get(f"/evaluation/experiments/{entry['id']}?download=true")
+        assert export.status_code == 200 and "attachment" in export.headers["content-disposition"]
+        data = export.json()
+        assert data["id"] == entry["id"]
+        assert data["traces"] == [] and all(row["queries"] == {} for row in data["strategies"])
     response = client.get("/evaluation/experiments/phase4e")
     assert response.status_code == 200
     data = response.json()

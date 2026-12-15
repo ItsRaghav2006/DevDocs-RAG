@@ -17,7 +17,12 @@ Correction prompts identify failed claims and checks, include available source
 markers/evidence, and require preservation of already supported statements. All
 drafts and passages are explicitly treated as untrusted data. No document text is
 executed or promoted to system instructions. Model compliance is not assumed:
-every candidate is independently checked. A candidate with any remaining unverified
+every candidate is independently checked. In v1.1.0 the prompt asks for the cited
+source's exact wording when a question contains a false premise. A refusal can be
+reconsidered within the configured correction and time budgets when independently
+verified passages are available. Repeated refusals, unsupported revisions and
+unverified sources still lead to abstention. Correction does not establish
+semantic relevance or factual truth. A candidate with any remaining unverified
 claim, invalid citation, or lost supported statement is rejected. Duplicate answer
 hashes prevent loops. Failure/non-improvement stops correction immediately; the
 configured attempt limit is an upper bound, not a promise to consume that many calls.

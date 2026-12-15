@@ -101,20 +101,24 @@ def make_router(
         selection = version_search(snapshots, payload)
         originals = {row.snapshot_id: row.text for row in snapshots}
         answers: list[VerifiedAnswer | None] = []
-        for group in selection.groups:
+        for position, group in enumerate(selection.groups):
             remaining = deadline-perf_counter()
             if remaining <= 0:
                 answers.append(None)
                 continue
             trusted = {row["doc_id"]: originals[row["doc_id"]] for row in group.results}
             scope = group.scope
-            question = (
+            instruction = (
                 f"For {scope.library} version {scope.version} only, answer from this edition. "
-                f"Do not infer compatibility or deprecation from release order. {payload.question}"
+                "Answer only this edition's part of a comparison. "
+                "Do not infer compatibility or deprecation from release order."
             )
             answers.append(run_verified_qa(
-                question, lambda: group.results, get_provider().generate, source_texts=trusted,
-                policy=payload.policy.model_copy(update={"timeout_seconds": remaining}),
+                payload.question, lambda: group.results, get_provider().generate,
+                source_texts=trusted, edition_instruction=instruction,
+                policy=payload.policy.model_copy(update={
+                    "timeout_seconds": remaining / (len(selection.groups) - position),
+                }),
                 claim_scope=lambda claim: claim_in_version(claim, scope),
             ))
         return {"selection": selection, "answers": answers,

@@ -45,9 +45,7 @@ at its default Windows installation path. These are local checks, not CI tests.
 ### Evaluation Lab integration
 
 `node tests/evaluation-lab.e2e.mjs` also needs an isolated API at
-`http://127.0.0.1:18008` and a locally prepared historical Lab catalog containing
-Phase 4E, Phase 4F and the SciFact report. A fresh checkout's aggregate-only preview
-does not supply every fixture needed by this historical comparison test.
+`http://127.0.0.1:18008` serving the bundled aggregate preview. The test uses Phase 4E, Phase 4F and SciFact for historical comparison.
 Do not point this integration test at production KB storage.
 
 From the repository root, in a dedicated API terminal (using installed Python dependencies):
@@ -56,13 +54,11 @@ From the repository root, in a dedicated API terminal (using installed Python de
 $env:KB_ROOT = "$PWD/data/research/phase10/browser-kbs"
 $env:VECTOR_INDEX_DIR = "$PWD/data/research/phase10/browser-index"
 $env:PROCESSED_CHUNKS_PATH = "$PWD/data/research/phase10/absent.jsonl"
-$env:DEVDOCS_LAB_DIR = "$PWD/data/research/phase10/lab"
+$env:DEVDOCS_LAB_DIR = "$PWD/benchmarks/lab-preview"
 python -m uvicorn src.api.main:app --host 127.0.0.1 --port 18008
 ```
 
-Generate the separate local Lab directory from existing saved artifacts with
-`python -m scripts.prepare_evaluation_lab --output data/research/phase10/lab`;
-output must be new. See [report preparation](../docs/evaluation-lab.md).
+Additional local reports can be prepared from saved artifacts. See [report preparation](../docs/evaluation-lab.md).
 Then from `ui/` in another terminal:
 
 ```powershell

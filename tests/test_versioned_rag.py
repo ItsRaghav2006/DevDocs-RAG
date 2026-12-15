@@ -134,9 +134,11 @@ def test_existing_verified_ask_uses_legacy_snapshot_loader(tmp_path, monkeypatch
 
 
 def test_versioned_api_migration_and_comparison_answers(tmp_path):
+    from src.generation.grounded import REFUSAL
+
     registry = KnowledgeBaseRegistry(tmp_path)
     registry.create("demo", "Demo")
-    model = Mock(side_effect=["Query accepts limit parameter. [S1]",
+    model = Mock(side_effect=[REFUSAL, "Query accepts limit parameter. [S1]",
                               "The limit parameter is deprecated. [S1]"])
     app = FastAPI()
     app.include_router(make_router(lambda: registry, lambda: SimpleNamespace(generate=model)))
@@ -160,6 +162,12 @@ def test_versioned_api_migration_and_comparison_answers(tmp_path):
     payload = response.json()
     answers = [VerifiedAnswer.model_validate(answer) for answer in payload["answers"]]
     assert [answer.decision for answer in answers] == ["full", "full"]
+    assert answers[0].corrections[0].accepted
+    assert 0 < answers[0].policy.timeout_seconds <= 60
+    assert answers[1].policy.timeout_seconds > answers[0].policy.timeout_seconds
+    assert "version 1.0.0 only" in model.call_args_list[1].args[0]
+    assert "version 2.0.0 only" in model.call_args_list[2].args[0]
+    assert "deprecated" not in model.call_args_list[1].args[0]
     assert [answer.verification.citations[0].source.version for answer in answers] == [
         "1.0.0", "2.0.0",
     ]
@@ -193,3 +201,36 @@ def test_counterfactual_old_parameter_and_wrong_edition_abstain(tmp_path, draft)
     claim = answer["initial_verification"]["claims"][0]
     assert claim["status"] == ("potentially_contradicted" if draft.startswith("```")
                                else "unsupported")
+
+
+def test_slow_first_edition_leaves_time_for_the_second(tmp_path, monkeypatch):
+    registry = KnowledgeBaseRegistry(tmp_path)
+    registry.create("demo", "Demo")
+    store = SnapshotStore(tmp_path / "demo")
+    store.add(entry("1.0.0", OLD))
+    store.add(entry("2.0.0", NEW))
+    now = 0.0
+    monkeypatch.setattr("src.api.versioned.perf_counter", lambda: now)
+    monkeypatch.setattr("src.generation.verified_qa.perf_counter", lambda: now)
+
+    def generate(prompt, *, deadline):
+        nonlocal now
+        if "version 1.0.0 only" in prompt:
+            assert deadline == 60.0
+            now = deadline
+            raise TimeoutError
+        assert "version 2.0.0 only" in prompt
+        assert deadline == 120.0
+        return "The limit parameter is deprecated. [S1]"
+
+    app = FastAPI()
+    app.include_router(make_router(lambda: registry, lambda: SimpleNamespace(generate=generate)))
+    response = TestClient(app).post(
+        "/knowledge-bases/demo/versions/ask",
+        json={"question": "Compare Query", "versions": ["1.0.0", "2.0.0"], "compare": True},
+    )
+    assert response.status_code == 200
+    first, second = response.json()["answers"]
+    assert first["reasons"] == ["generation_failure:TimeoutError"]
+    assert second["decision"] == "full"
+    assert second["verification"]["citations"][0]["source"]["version"] == "2.0.0"

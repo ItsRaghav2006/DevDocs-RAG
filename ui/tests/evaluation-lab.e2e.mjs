@@ -51,7 +51,7 @@ try {
     throw new Error(`Timed out waiting for ${expression}`)
   }
 
-  const origin = 'http://localhost:5173'
+  const origin = process.env.DEVDOCS_BROWSER_ORIGIN ?? 'http://localhost:5173'
   const actual = process.env.DEVDOCS_PHASE8_API
   assert(actual === 'http://127.0.0.1:18008', 'Set DEVDOCS_PHASE8_API to the isolated fixture API')
   const id = 'phase8-'+Date.now()
@@ -99,7 +99,8 @@ try {
   const saved = await requestJson('/evaluation/experiments')
   assert(saved.experiments.some(row => row.id === 'phase4e'), 'Actual saved Phase 4E report is missing')
 
-  let verifiedRequest
+  let standardRequest, verifiedRequest, versionedRequest, searchRequest, diagnosticRequest
+  let versionedSearchRequest
   let searchFailures = 1
   const mockPaths = []
   const fulfill = (requestId, body, status = 200) => rpc('Fetch.fulfillRequest', {
@@ -114,12 +115,17 @@ try {
     const url = new URL(request.url)
     const path = url.pathname
     if (request.method === 'OPTIONS') return fulfill(requestId, {})
+    if (path === kbPath+'/ask') {
+      standardRequest = JSON.parse(request.postData)
+      return fulfill(requestId, { answer: verified.answer, answerable: true, sources: [source] })
+    }
     if (path === '/ask/verified') {
       verifiedRequest = JSON.parse(request.postData)
       mockPaths.push(path)
       return fulfill(requestId, verified)
     }
     if (path === kbPath+'/versions/ask') {
+      versionedRequest = JSON.parse(request.postData)
       mockPaths.push(path)
       return fulfill(requestId, { selection: { reason: 'explicit_version',
         groups: [{ scope }, { scope: { ...scope, version: '2.0.0', release_id: 'v2' } }] },
@@ -128,15 +134,20 @@ try {
         sources: [], verification: null, corrections: [] }] })
     }
     if (path === kbPath+'/search') {
+      searchRequest = JSON.parse(request.postData)
       if (searchFailures-- > 0) return fulfill(requestId, { detail: 'index is not built' }, 503)
       return fulfill(requestId, { results: [source], timings_ms: { total: 21 } })
     }
-    if (path === kbPath+'/search/diagnostics') return fulfill(requestId, { trace: { stages: [
-      { name: 'dense', candidate_count: 1, latency_ms: 5, candidates: [{
-        chunk_id: 'fixture-candidate-hash', rank: 1, score: .9, rank_change: 1,
-        rrf_contributions: { dense: .016 },
-      }] },
-    ] } })
+    if (path === kbPath+'/search/diagnostics') {
+      diagnosticRequest = JSON.parse(request.postData)
+      return fulfill(requestId, { trace: { stages: [
+        { name: 'dense', candidate_count: 1, latency_ms: 5, candidates: [{
+          chunk_id: 'fixture-candidate-hash', rank: 1, score: .9, rank_change: 1,
+          rrf_contributions: { dense: .016 },
+        }] },
+      ] } })
+    }
+    if (path === kbPath+'/versions/search') versionedSearchRequest = JSON.parse(request.postData)
     const response = await fetch(actual+path+url.search, { method: request.method,
       ...(request.postData && { headers: { 'Content-Type': 'application/json' }, body: request.postData }) })
     return fulfill(requestId, await response.json(), response.status)
@@ -186,10 +197,12 @@ try {
   await wait(text('Retrieval quality'))
   await choose('Historical comparison', 'phase4f')
   await wait(text('Cross-run metric deltas are unavailable'))
-  await choose('Historical comparison', '')
-  await wait(text('Per-query changes'))
-  assert((await requestJson('/evaluation/experiments/phase4e?download=true')).id === 'phase4e', 'export mismatch')
   await capture('01-evaluation-lab')
+  await choose('Historical comparison', '')
+  await wait(text('Retrieval quality'))
+  assert((await requestJson('/evaluation/experiments/phase4e?download=true')).id === 'phase4e', 'export mismatch')
+  await choose('Historical comparison', 'scifact')
+  await wait(text('Cross-run metric deltas are unavailable'))
   await choose('Benchmark', 'scifact')
   await wait(text('native-unit-trec-linear-v1'))
   await choose('Metric', 'map@10')
@@ -221,6 +234,15 @@ try {
   await capture('02-source-snapshots')
   console.log('PASS actual snapshot registration and change detection')
 
+  // Save through the normal UI, then verify the defaults on subsequent requests.
+  await goto('/settings', 'Settings')
+  await setValue('input[max="20"]', '3')
+  await setValue('input[max="8000"]', '1400')
+  await setValue('input[max="300"]', '90')
+  await setValue('input[max="2"]', '2')
+  await click('button', 'Save request defaults')
+  await wait(text('Saved for this browser.'))
+
   await goto('/search', 'Search')
   await wait('document.querySelector("#search-kb option[value='+id+']") !== null')
   await evaluate('(() => {const e = document.querySelector("#search-kb"); e.value="'+id+'"; e.dispatchEvent(new Event("change",{bubbles:true}));})()')
@@ -228,16 +250,23 @@ try {
   await wait(text('Select library'))
   await choose('Library', 'example')
   await choose('Edition', '2.0.0')
+  assert(await evaluate('getComputedStyle(document.querySelector("#search-query")).colorScheme === "dark"'),
+    'Search field must use the dark native control palette')
+  assert(await evaluate('document.querySelector("#search-query").autocomplete === "off"'),
+    'Search should opt out of browser autofill')
   await setValue('#search-query', 'compass')
   await evaluate('document.querySelector("main form").requestSubmit()')
-  await wait(text('example 2.0.0'))
+  await wait(text('example 2.0.0 · rev2'))
+  assert(versionedSearchRequest.top_k === 3, 'Versioned Search did not use saved Top K')
   await choose('Retrieval strategy', 'vector')
   await evaluate('document.querySelector("main form").requestSubmit()')
   await wait(text('This knowledge base has no search index yet'))
   await evaluate('document.querySelector("main form").requestSubmit()')
   await wait(text('Capture diagnostic replay'))
+  assert(searchRequest.top_k === 3, 'Search did not use saved Top K')
   await click('button', 'Capture diagnostic replay')
   await wait(text('dense · 1 candidates'))
+  assert(diagnosticRequest.top_k === 3, 'Diagnostic replay did not preserve Search Top K')
   await evaluate('Array.from(document.querySelectorAll("details")).at(-1).open=true')
   await capture('03-search-diagnostics-fixture')
   console.log('PASS actual version-scoped search and mocked live vector diagnostics')
@@ -251,23 +280,33 @@ try {
   await goto('/', 'Dashboard')
   await wait(text('saved experiments'))
   await wait(text(saved.experiments.length+' saved experiments'))
+  await wait('Array.from(document.querySelectorAll("main button")).some(e => e.textContent.trim() === "Refresh" && !e.disabled)')
   await capture('05-dashboard')
 
   await goto('/chat', 'AI Chat')
   await wait('document.querySelector("#chat-knowledge-base option[value='+id+']") !== null')
   await evaluate('(() => {const e = document.querySelector("#chat-knowledge-base"); e.value="'+id+'"; e.dispatchEvent(new Event("change",{bubbles:true}));})()')
-  await choose('Answer mode', 'verified')
   const send = async question => {
     await setValue('textarea[aria-label="Your question"]', question, 'HTMLTextAreaElement')
     await wait('document.querySelector("button[aria-label=\'Send question\']")?.disabled === false')
     await evaluate('document.querySelector("main form").requestSubmit()')
   }
   await send('Which way does the compass point?')
+  await wait(text(verified.answer))
+  assert(standardRequest.top_k === 3, 'Standard Chat did not use saved Top K')
+  await click('button', 'New conversation')
+  await choose('Answer mode', 'verified')
+  await send('Which way does the compass point?')
   await wait(text('Verification · full'))
-  assert(verifiedRequest.policy.context_tokens === 1400, 'Chat did not use saved resource defaults')
+  const assertVerifiedDefaults = request => {
+    assert(request.top_k === 3 && request.policy.context_tokens === 1400 &&
+      request.policy.timeout_seconds === 90 && request.policy.max_corrections === 2,
+    'Verified request did not include the saved defaults')
+  }
+  assertVerifiedDefaults(verifiedRequest)
   await click('summary', 'Verification · full')
   await wait(text('Correction history'))
-  await evaluate('document.querySelector("a[href^=\'#source-\']").click()')
+  await evaluate('Array.from(document.querySelectorAll("a[href^=\'#source-\']")).at(-1).click()')
   await wait(text('Provenance: verified'))
   const localReport = { answer: { answer: verified.answer },
     executions: [{ blocks: [{ block: 1, status: 'passed', reason: 'fixture_only' }] }] }
@@ -275,6 +314,7 @@ try {
     JSON.stringify(JSON.stringify(localReport))+'],"fixture.json",{type:"application/json"})); input.files=files.files; input.dispatchEvent(new Event("change",{bubbles:true}));})()')
   await wait(text('Block 1 · passed · fixture only'))
   await capture('06-verified-chat-fixture')
+  await click('button', 'New conversation')
   await choose('Answer mode', 'versioned')
   await click('summary', 'Documentation editions')
   await wait(text('Select library'))
@@ -283,6 +323,8 @@ try {
   await choose('Compare to', '2.0.0')
   await send('Compare the compass directions')
   await wait(text('Verification · abstain'))
+  await wait(text('example 1.0.0 · v1'))
+  assertVerifiedDefaults(versionedRequest)
   await capture('09-version-comparison-fixture')
   assert(mockPaths.includes(kbPath+'/versions/ask'), 'Edition comparison did not request the version API')
   console.log('PASS verified Chat, correction history, citation provenance, comparison and saved settings')

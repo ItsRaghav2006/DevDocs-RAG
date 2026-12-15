@@ -16,6 +16,9 @@ retrieval quality, computational cost, provenance, and failure cases inspectable
 verification and retrieval policies remain experimental. This trusted-machine
 application has no authentication or public-cloud deployment guarantee.
 See the [final security validation](docs/phase10-security-final.md) for measured results, residual risks and release conditions.
+The [release verification report](docs/final-release-verification.md) records the manual findings and regression results. The [acceptance guide](docs/manual-acceptance-v1.1.0.md) describes isolated local review.
+The image retains unfixed OS and pip-vendored advisories; the validated offline
+installation is not a security clearance for arbitrary networked builds or public deployment.
 
 ## See the application
 
@@ -99,7 +102,7 @@ npm.cmd run dev -- --host localhost --port 5173 --strictPort
 
 Open **http://localhost:5173**. Create a KB, upload a document, wait for **Ready**,
 then use Search and Chat. Swagger: **http://localhost:8000/docs**.
-The Lab overlay exposes a bundled sanitized summary; it does not run experiments.
+The Lab overlay serves five saved aggregate summaries. It does not run experiments.
 Fresh checkouts contain no user documents, indexes, or downloaded models.
 The read-only FastAPI KB needs [separate initialization](docs/setup.md#fresh-checkout-data-and-persistence).
 

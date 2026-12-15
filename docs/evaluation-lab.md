@@ -14,10 +14,13 @@ From the repository root, publish a catalog to a new directory.
 py -3.11 -m scripts.prepare_evaluation_lab
 ```
 
-The release preview includes an aggregate-only Phase 4E report under
-`benchmarks/lab-preview/`. It includes strategy aggregates and controlled
-provenance identifiers. Per-query rows, passages, trace samples and native
-external dataset records stay local.
+The release preview includes five aggregate-only reports under
+`benchmarks/lab-preview/`: Phase 4E and Phase 4F FastAPI development runs,
+SciFact and StackOverflowQA training subsets, and the synthetic verified-answer
+smoke. Reports contain strategy aggregates and controlled provenance.
+Per-query rows, passages, traces and external dataset records stay local.
+Historical comparison displays the recorded aggregates. Cross-run deltas are
+unavailable when the benchmark, split, cohort or protocol differs.
 
 ```powershell
 docker compose -f docker-compose.yml -f docker-compose.lab.yml config --quiet
@@ -26,13 +29,13 @@ Invoke-RestMethod http://localhost:8000/evaluation/experiments
 ```
 
 For a directly launched API, point `DEVDOCS_LAB_DIR` at `benchmarks/lab-preview`.
-To regenerate the bundled aggregate from the original saved run, use a new output
-directory and compare the resulting JSON to the bundled file.
+To regenerate the bundled aggregates from the original saved runs, use a new output
+directory and compare the resulting catalog to the bundled directory.
 Git preserves LF line endings for the hash-bound benchmark and report files.
 
 ```powershell
 py -3.11 -m scripts.prepare_evaluation_lab --public-preview --output data/research/preview-regenerated
-git diff --no-index -- benchmarks/lab-preview/phase4e.json data/research/preview-regenerated/phase4e.json
+git diff --no-index -- benchmarks/lab-preview data/research/preview-regenerated
 ```
 
 The default local output is the Git-ignored `data/research/lab/`. The publisher uses

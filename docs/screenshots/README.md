@@ -15,7 +15,7 @@ or simulated screenshot generation was used.
 | [Search diagnostics](03-search-diagnostics-fixture.png) | Real UI; controlled vector/hybrid diagnostic response. Version-scoped BM25 was separately exercised against the real API |
 | [Verified Chat and citations](06-verified-chat-fixture.png) | Controlled model/verification/correction response and offline report import, not live inference |
 | [Version comparison](09-version-comparison-fixture.png) | Real editions and UI selection; controlled answer response |
-| [Evaluation Lab](01-evaluation-lab.png) | Actual saved experiment summaries and report export |
+| [Evaluation Lab](01-evaluation-lab.png) | Actual saved aggregates and the warning when historical cohorts differ |
 | [Settings](04-settings.png) | Effective API URL, actual API config/capabilities and browser defaults |
 | [Mobile Lab](08-evaluation-lab-mobile.png) | Same saved reports at 390×800; horizontal overflow checked |
 
