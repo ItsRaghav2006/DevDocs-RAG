@@ -90,3 +90,14 @@ Publication is limited to source, documentation, small fixtures and sanitized
 aggregate reports. Original application data, the separate research branch and
 unrelated starter assets are preserved. CI success, exact merged/tagged commit
 verification and GitHub rendering are publication gates checked after pushing.
+
+### Hosted build correction
+
+The first final-branch CI runs passed backend tests/lint and frontend lint/build,
+but Docker construction failed because the PyTorch-only index had no pinned
+`filelock==4.3.0`. The CPU Torch bootstrap now uses `--no-deps`; the following
+normal PyPI dependency resolution still applies the existing pins (including
+Torch's dependencies), and final `pip check` remains mandatory. No package
+version, security floor, application behavior or test assertion changed. This
+corrects an observed fresh-build failure; it does not waive the CI success gate
+or assert that a new networked image is covered by the offline security scan.
