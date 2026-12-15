@@ -58,7 +58,7 @@ ws.onmessage=event=>{
       : {}, 200, true);
   } else queue.push(parsed.params);
 };
-const origin='http://localhost:5173';
+const origin=process.env.DEVDOCS_BROWSER_ORIGIN ?? 'http://localhost:5173';
 const path=id=>'/knowledge-bases/'+id;
 const take=async (url,method='GET')=>{
   for(let i=0;i<240;i++){

@@ -1,0 +1,443 @@
+{
+  "acquisition": {
+    "acquired_at": "2026-12-12T16:59:53.870341+00:00",
+    "files": [
+      {
+        "path": "raw/BeIR--scifact/README.md",
+        "repository": "BeIR/scifact",
+        "revision": "b3b5335604bf5ee3c4447671af975ea25143d4f5",
+        "sha256": "b5f57be1839fdb75867073986a019a78afe0a149950f79d1165509efc5e5cf2f",
+        "size_bytes": 10407,
+        "source_url": "https://huggingface.co/datasets/BeIR/scifact/resolve/b3b5335604bf5ee3c4447671af975ea25143d4f5/README.md",
+        "upstream_git_blob": "ba04c008d728d6d04fcaba4174e1e9306538b5e6",
+        "upstream_lfs_sha256": null
+      },
+      {
+        "path": "raw/BeIR--scifact/corpus/corpus-00000-of-00001.parquet",
+        "repository": "BeIR/scifact",
+        "revision": "b3b5335604bf5ee3c4447671af975ea25143d4f5",
+        "sha256": "243324b35f03d82bd6d98a5f575966876e86cad7ce16e5333a35b1b793dc4f45",
+        "size_bytes": 4469916,
+        "source_url": "https://huggingface.co/datasets/BeIR/scifact/resolve/b3b5335604bf5ee3c4447671af975ea25143d4f5/corpus/corpus-00000-of-00001.parquet",
+        "upstream_git_blob": "c73228b3b84d8db9dba4c5ec5474045128a97e7a",
+        "upstream_lfs_sha256": "243324b35f03d82bd6d98a5f575966876e86cad7ce16e5333a35b1b793dc4f45"
+      },
+      {
+        "path": "raw/BeIR--scifact/queries/queries-00000-of-00001.parquet",
+        "repository": "BeIR/scifact",
+        "revision": "b3b5335604bf5ee3c4447671af975ea25143d4f5",
+        "sha256": "1c37956c5dc8b810b60302323c24d1a9e79e26411ba8f5ad9d0888642e2a9034",
+        "size_bytes": 64982,
+        "source_url": "https://huggingface.co/datasets/BeIR/scifact/resolve/b3b5335604bf5ee3c4447671af975ea25143d4f5/queries/queries-00000-of-00001.parquet",
+        "upstream_git_blob": "f5007b421df97e9be4d8527c4538a7a8a0ab9d68",
+        "upstream_lfs_sha256": "1c37956c5dc8b810b60302323c24d1a9e79e26411ba8f5ad9d0888642e2a9034"
+      },
+      {
+        "path": "raw/BeIR--scifact-qrels/README.md",
+        "repository": "BeIR/scifact-qrels",
+        "revision": "2938d17dc3b09882fdb8c12bbbe2e2dc0e75a029",
+        "sha256": "fd34a2830e557f1e32d46d0b34a218d280c9800ee4071579610d4ff587b4fd45",
+        "size_bytes": 13995,
+        "source_url": "https://huggingface.co/datasets/BeIR/scifact-qrels/resolve/2938d17dc3b09882fdb8c12bbbe2e2dc0e75a029/README.md",
+        "upstream_git_blob": "bc58b6940a415a26e38244f8c688ff5ef134abf0",
+        "upstream_lfs_sha256": null
+      },
+      {
+        "path": "raw/BeIR--scifact-qrels/test.tsv",
+        "repository": "BeIR/scifact-qrels",
+        "revision": "2938d17dc3b09882fdb8c12bbbe2e2dc0e75a029",
+        "sha256": "0864bb985e0ca2367ba217977e72004d549054b2b06666ed9d4825ac7c21284c",
+        "size_bytes": 5389,
+        "source_url": "https://huggingface.co/datasets/BeIR/scifact-qrels/resolve/2938d17dc3b09882fdb8c12bbbe2e2dc0e75a029/test.tsv",
+        "upstream_git_blob": "c62f58c75f10c0cee23483b7269bff2902ae4080",
+        "upstream_lfs_sha256": null
+      },
+      {
+        "path": "raw/BeIR--scifact-qrels/train.tsv",
+        "repository": "BeIR/scifact-qrels",
+        "revision": "2938d17dc3b09882fdb8c12bbbe2e2dc0e75a029",
+        "sha256": "a53f2114831916c096b6c37d9e54da68cef4efdcdbd5ed46533601af972acf1d",
+        "size_bytes": 14502,
+        "source_url": "https://huggingface.co/datasets/BeIR/scifact-qrels/resolve/2938d17dc3b09882fdb8c12bbbe2e2dc0e75a029/train.tsv",
+        "upstream_git_blob": "3d7882aacef0cbe3befa238357e4bb165165d8ba",
+        "upstream_lfs_sha256": null
+      },
+      {
+        "path": "raw/CoIR-Retrieval--stackoverflow-qa-queries-corpus/README.md",
+        "repository": "CoIR-Retrieval/stackoverflow-qa-queries-corpus",
+        "revision": "c3489d969c2ee1c8dc07dc70566c0f92db99848e",
+        "sha256": "f5f48105fea815f2ebb3dbcfe9a583647fd32c64f25cdb412ef52f7c7434df44",
+        "size_bytes": 1147,
+        "source_url": "https://huggingface.co/datasets/CoIR-Retrieval/stackoverflow-qa-queries-corpus/resolve/c3489d969c2ee1c8dc07dc70566c0f92db99848e/README.md",
+        "upstream_git_blob": "9f391464152c485131762d0bbf6ae072092f93a9",
+        "upstream_lfs_sha256": null
+      },
+      {
+        "path": "raw/CoIR-Retrieval--stackoverflow-qa-queries-corpus/data/corpus-00000-of-00001-ef61facf6ba4147a.parquet",
+        "repository": "CoIR-Retrieval/stackoverflow-qa-queries-corpus",
+        "revision": "c3489d969c2ee1c8dc07dc70566c0f92db99848e",
+        "sha256": "c7ac9d65a3c4b9a3312d3d8e490e5a03ac5cd1eaa45c9eae63beb186cb07858d",
+        "size_bytes": 13352056,
+        "source_url": "https://huggingface.co/datasets/CoIR-Retrieval/stackoverflow-qa-queries-corpus/resolve/c3489d969c2ee1c8dc07dc70566c0f92db99848e/data/corpus-00000-of-00001-ef61facf6ba4147a.parquet",
+        "upstream_git_blob": "865950dea40246988963a0b13f8413b9257d435e",
+        "upstream_lfs_sha256": "c7ac9d65a3c4b9a3312d3d8e490e5a03ac5cd1eaa45c9eae63beb186cb07858d"
+      },
+      {
+        "path": "raw/CoIR-Retrieval--stackoverflow-qa-queries-corpus/data/queries-00000-of-00001-e3a2039d4ae62dd1.parquet",
+        "repository": "CoIR-Retrieval/stackoverflow-qa-queries-corpus",
+        "revision": "c3489d969c2ee1c8dc07dc70566c0f92db99848e",
+        "sha256": "7c44fa093dd9e969c02f6312437667c4df86f4e82b047386f8558dd3ca2d8784",
+        "size_bytes": 14308181,
+        "source_url": "https://huggingface.co/datasets/CoIR-Retrieval/stackoverflow-qa-queries-corpus/resolve/c3489d969c2ee1c8dc07dc70566c0f92db99848e/data/queries-00000-of-00001-e3a2039d4ae62dd1.parquet",
+        "upstream_git_blob": "c3af052fab7dce2fb2d27dac4ed4b9043aefd497",
+        "upstream_lfs_sha256": "7c44fa093dd9e969c02f6312437667c4df86f4e82b047386f8558dd3ca2d8784"
+      },
+      {
+        "path": "raw/CoIR-Retrieval--stackoverflow-qa-qrels/README.md",
+        "repository": "CoIR-Retrieval/stackoverflow-qa-qrels",
+        "revision": "33d4a6f7f40e230708ff418f37444caa1b9767fc",
+        "sha256": "1b0a5ad824bf3ff1fca2cf972be984624674d448dbff917fedf3a38cdf314a84",
+        "size_bytes": 496,
+        "source_url": "https://huggingface.co/datasets/CoIR-Retrieval/stackoverflow-qa-qrels/resolve/33d4a6f7f40e230708ff418f37444caa1b9767fc/README.md",
+        "upstream_git_blob": "3421c83ab582f098141afae833007b556c28ade2",
+        "upstream_lfs_sha256": null
+      },
+      {
+        "path": "raw/CoIR-Retrieval--stackoverflow-qa-qrels/data/test-00000-of-00001-f525f2c32910493a.parquet",
+        "repository": "CoIR-Retrieval/stackoverflow-qa-qrels",
+        "revision": "33d4a6f7f40e230708ff418f37444caa1b9767fc",
+        "sha256": "82272fce0ee63d01c85f8a3e167bd7c78c7c573ed2fef4ba6277ff1271a5b83a",
+        "size_bytes": 23872,
+        "source_url": "https://huggingface.co/datasets/CoIR-Retrieval/stackoverflow-qa-qrels/resolve/33d4a6f7f40e230708ff418f37444caa1b9767fc/data/test-00000-of-00001-f525f2c32910493a.parquet",
+        "upstream_git_blob": "f70512aa745362e3bba53ecdd264b8a6de5540dd",
+        "upstream_lfs_sha256": "82272fce0ee63d01c85f8a3e167bd7c78c7c573ed2fef4ba6277ff1271a5b83a"
+      },
+      {
+        "path": "raw/CoIR-Retrieval--stackoverflow-qa-qrels/data/train-00000-of-00001-c30b208ce6c0e76b.parquet",
+        "repository": "CoIR-Retrieval/stackoverflow-qa-qrels",
+        "revision": "33d4a6f7f40e230708ff418f37444caa1b9767fc",
+        "sha256": "6452a2e4b79ec7410d902cac5a427c34ce7835bb72f43ecb678341c98006d6d2",
+        "size_bytes": 158924,
+        "source_url": "https://huggingface.co/datasets/CoIR-Retrieval/stackoverflow-qa-qrels/resolve/33d4a6f7f40e230708ff418f37444caa1b9767fc/data/train-00000-of-00001-c30b208ce6c0e76b.parquet",
+        "upstream_git_blob": "1fc90fe23f5838bc03f0b2a3cb4368179d137f22",
+        "upstream_lfs_sha256": "6452a2e4b79ec7410d902cac5a427c34ce7835bb72f43ecb678341c98006d6d2"
+      },
+      {
+        "path": "raw/evaluators/beir/evaluation.py",
+        "repository": "beir-cellar/beir",
+        "revision": "ef83d29307061c65d04b035b4f4e7c18bd8374af",
+        "sha256": "f346bd20f258e552895e438257e3cc91308b65e0b1ee6c09422e987084bc3bd0",
+        "size_bytes": 5441,
+        "source_url": "https://raw.githubusercontent.com/beir-cellar/beir/ef83d29307061c65d04b035b4f4e7c18bd8374af/beir/retrieval/evaluation.py"
+      },
+      {
+        "path": "raw/evaluators/beir/LICENSE",
+        "repository": "beir-cellar/beir",
+        "revision": "ef83d29307061c65d04b035b4f4e7c18bd8374af",
+        "sha256": "d4c454f2506fb94fd17f71498fd66177546a570676cbe85b48a64a9e98596794",
+        "size_bytes": 11348,
+        "source_url": "https://raw.githubusercontent.com/beir-cellar/beir/ef83d29307061c65d04b035b4f4e7c18bd8374af/LICENSE"
+      },
+      {
+        "path": "raw/evaluators/coir/evaluation.py",
+        "repository": "CoIR-team/coir",
+        "revision": "89d0e769c18f0576a766072ba1071d4e04cca3dd",
+        "sha256": "c22417b963105a2536d57ae3248bacc94ee993c000f4f70fb8b6c48bea3d2eac",
+        "size_bytes": 4741,
+        "source_url": "https://raw.githubusercontent.com/CoIR-team/coir/89d0e769c18f0576a766072ba1071d4e04cca3dd/coir/beir/retrieval/evaluation.py"
+      },
+      {
+        "path": "raw/evaluators/coir/LICENSE",
+        "repository": "CoIR-team/coir",
+        "revision": "89d0e769c18f0576a766072ba1071d4e04cca3dd",
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "size_bytes": 11357,
+        "source_url": "https://raw.githubusercontent.com/CoIR-team/coir/89d0e769c18f0576a766072ba1071d4e04cca3dd/LICENSE"
+      }
+    ],
+    "licenses": {
+      "scifact": {
+        "attribution": "SciFact authors and BEIR dataset maintainers",
+        "declared": "CC-BY-SA-4.0",
+        "source": "https://huggingface.co/datasets/BeIR/scifact/blob/b3b5335604bf5ee3c4447671af975ea25143d4f5/README.md"
+      },
+      "stackoverflow": {
+        "attribution": "Original Stack Overflow contributors and CoIR dataset authors",
+        "declared": "CC-BY-SA-3.0 (CoIR paper declaration)",
+        "limitation": "Hub license field absent; native exports may omit original post URLs",
+        "source": "https://aclanthology.org/2025.acl-long.1072.pdf#page=9"
+      }
+    },
+    "schema_version": "1.0"
+  },
+  "contents": "Provenance and aggregate validation statistics only",
+  "conversion_environment": {
+    "pyarrow": "26.0.1",
+    "pytrec-eval-terrier": "0.5.11"
+  },
+  "datasets": {
+    "scifact": {
+      "columns": {
+        "corpus": [
+          "_id",
+          "title",
+          "text"
+        ],
+        "queries": [
+          "_id",
+          "title",
+          "text"
+        ]
+      },
+      "converted": {
+        "corpus.jsonl": {
+          "bytes": 7979375,
+          "sha256": "d0ea6051fa3cc733b4b1774730dbb60150d290c8d5864664dad94d94a687aaf3"
+        },
+        "queries.jsonl": {
+          "bytes": 137845,
+          "sha256": "09bb39d38291daaa023dc30896c740fc0a16d93d3d4de0786a5e2899c61a831c"
+        }
+      },
+      "corpus_count": 5183,
+      "license": {
+        "attribution": "SciFact authors and BEIR dataset maintainers",
+        "declared": "CC-BY-SA-4.0",
+        "source": "https://huggingface.co/datasets/BeIR/scifact/blob/b3b5335604bf5ee3c4447671af975ea25143d4f5/README.md"
+      },
+      "metric_parity": {
+        "k_values": [
+          1,
+          3,
+          5,
+          10
+        ],
+        "official_evaluators": {
+          "beir": {
+            "by_metric": {
+              "map@1": 0.0,
+              "map@10": 3.333333333466193e-06,
+              "map@3": 3.3333333333551707e-06,
+              "map@5": 3.3333333332441484e-06,
+              "ndcg@1": 0.0,
+              "ndcg@10": 1.6285220029166325e-06,
+              "ndcg@3": 3.701179990045489e-06,
+              "ndcg@5": 3.42834877242737e-06,
+              "precision@1": 0.0,
+              "precision@10": 2.7755575615628914e-17,
+              "precision@3": 3.3333333332996595e-06,
+              "precision@5": 0.0,
+              "recall@1": 0.0,
+              "recall@10": 0.0,
+              "recall@3": 0.0,
+              "recall@5": 3.3333333333551707e-06
+            },
+            "max_absolute_difference": 3.701179990045489e-06
+          },
+          "coir": {
+            "by_metric": {
+              "map@1": 0.0,
+              "map@10": 3.333333333466193e-06,
+              "map@3": 3.3333333333551707e-06,
+              "map@5": 3.3333333332441484e-06,
+              "ndcg@1": 0.0,
+              "ndcg@10": 1.6285220029166325e-06,
+              "ndcg@3": 3.701179990045489e-06,
+              "ndcg@5": 3.42834877242737e-06,
+              "precision@1": 0.0,
+              "precision@10": 2.7755575615628914e-17,
+              "precision@3": 3.3333333332996595e-06,
+              "precision@5": 0.0,
+              "recall@1": 0.0,
+              "recall@10": 0.0,
+              "recall@3": 0.0,
+              "recall@5": 3.3333333333551707e-06
+            },
+            "max_absolute_difference": 3.701179990045489e-06
+          }
+        },
+        "protocol": "controlled-rankings-of-train-records",
+        "queries_checked": 8,
+        "reason": "Official wrappers round aggregate values to five decimals",
+        "tolerance": 5.1e-06
+      },
+      "query_count": 1109,
+      "splits": {
+        "test": {
+          "converted_bytes": 18245,
+          "converted_sha256": "50586fd5462787af1f293f8f20a3f1ce3ff1a51066b0873bddfe5bad03a487ad",
+          "duplicate_ids": 0,
+          "duplicate_qrel_pairs": 0,
+          "grade_distribution": {
+            "1": 339
+          },
+          "judged_queries": 300,
+          "missing_references": 0,
+          "positive_pairs": 339,
+          "qrel_rows": 339
+        },
+        "train": {
+          "converted_bytes": 49398,
+          "converted_sha256": "33b406fdf0ecc5fd8ea9ed0191bb2cfaaaf702bc2aaa21a10bf85548518622b4",
+          "duplicate_ids": 0,
+          "duplicate_qrel_pairs": 0,
+          "grade_distribution": {
+            "1": 919
+          },
+          "judged_queries": 809,
+          "missing_references": 0,
+          "positive_pairs": 919,
+          "qrel_rows": 919
+        }
+      }
+    },
+    "stackoverflow": {
+      "columns": {
+        "corpus": [
+          "_id",
+          "partition",
+          "title",
+          "text",
+          "language"
+        ],
+        "queries": [
+          "_id",
+          "partition",
+          "text",
+          "language",
+          "title"
+        ]
+      },
+      "converted": {
+        "corpus.jsonl": {
+          "bytes": 26255935,
+          "sha256": "2a20280024210c19433e763ae37d60d4149b3cb52d46d0e329b6315a813f4172"
+        },
+        "queries.jsonl": {
+          "bytes": 29931755,
+          "sha256": "54c7f5e02a9d5e58f727eb93590beb785850afa36223bdf531c566dfafdbc05e"
+        }
+      },
+      "corpus_count": 19931,
+      "license": {
+        "attribution": "Original Stack Overflow contributors and CoIR dataset authors",
+        "declared": "CC-BY-SA-3.0 (CoIR paper declaration)",
+        "limitation": "Hub license field absent; native exports may omit original post URLs",
+        "source": "https://aclanthology.org/2025.acl-long.1072.pdf#page=9"
+      },
+      "metric_parity": {
+        "k_values": [
+          1,
+          3,
+          5,
+          10
+        ],
+        "official_evaluators": {
+          "beir": {
+            "by_metric": {
+              "map@1": 0.0,
+              "map@10": 3.3333333332441484e-06,
+              "map@3": 3.3333333332996595e-06,
+              "map@5": 3.3333333332441484e-06,
+              "ndcg@1": 0.0,
+              "ndcg@10": 1.577911212691241e-06,
+              "ndcg@3": 2.438392864401173e-06,
+              "ndcg@5": 1.577911212691241e-06,
+              "precision@1": 0.0,
+              "precision@10": 1.3877787807814457e-17,
+              "precision@3": 2.7755575615628914e-17,
+              "precision@5": 2.7755575615628914e-17,
+              "recall@1": 0.0,
+              "recall@10": 0.0,
+              "recall@3": 0.0,
+              "recall@5": 0.0
+            },
+            "max_absolute_difference": 3.3333333332996595e-06
+          },
+          "coir": {
+            "by_metric": {
+              "map@1": 0.0,
+              "map@10": 3.3333333332441484e-06,
+              "map@3": 3.3333333332996595e-06,
+              "map@5": 3.3333333332441484e-06,
+              "ndcg@1": 0.0,
+              "ndcg@10": 1.577911212691241e-06,
+              "ndcg@3": 2.438392864401173e-06,
+              "ndcg@5": 1.577911212691241e-06,
+              "precision@1": 0.0,
+              "precision@10": 1.3877787807814457e-17,
+              "precision@3": 2.7755575615628914e-17,
+              "precision@5": 2.7755575615628914e-17,
+              "recall@1": 0.0,
+              "recall@10": 0.0,
+              "recall@3": 0.0,
+              "recall@5": 0.0
+            },
+            "max_absolute_difference": 3.3333333332996595e-06
+          }
+        },
+        "protocol": "controlled-rankings-of-train-records",
+        "queries_checked": 8,
+        "reason": "Official wrappers round aggregate values to five decimals",
+        "tolerance": 5.1e-06
+      },
+      "query_count": 19931,
+      "splits": {
+        "test": {
+          "converted_bytes": 105682,
+          "converted_sha256": "2096d8faf4faeb18287debc504a1cf02ac1a8094eca0bb7d9163eac2d8c24de0",
+          "duplicate_ids": 0,
+          "duplicate_qrel_pairs": 0,
+          "grade_distribution": {
+            "1": 1994
+          },
+          "judged_queries": 1994,
+          "missing_references": 0,
+          "positive_pairs": 1994,
+          "qrel_rows": 1994
+        },
+        "train": {
+          "converted_bytes": 717191,
+          "converted_sha256": "5e13caaf44dbe382b1b15661943d1f67355fa62fe4bd29f6a5ad3bc322bebf54",
+          "duplicate_ids": 0,
+          "duplicate_qrel_pairs": 0,
+          "grade_distribution": {
+            "1": 13951
+          },
+          "judged_queries": 13951,
+          "missing_references": 0,
+          "positive_pairs": 13951,
+          "qrel_rows": 13951
+        }
+      }
+    }
+  },
+  "membership": {
+    "scifact": {
+      "membership_validated": true,
+      "native_partition_counts": {
+        "absent": 1109
+      },
+      "selected_split_counts": {
+        "test": 300,
+        "train": 809
+      },
+      "unjudged_query_count": 0
+    },
+    "stackoverflow": {
+      "membership_validated": true,
+      "native_partition_counts": {
+        "test": 1994,
+        "train": 13951,
+        "val": 3986
+      },
+      "selected_split_counts": {
+        "test": 1994,
+        "train": 13951
+      },
+      "unjudged_query_count": 3986
+    }
+  },
+  "schema_version": "1.0",
+  "verification_sha256": "300107aaf3035a870385cd87cc17da15e1554ac17a34dccd32920b550fb4dcd5"
+}

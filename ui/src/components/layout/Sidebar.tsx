@@ -3,6 +3,7 @@ import {
   Code2,
   Database,
   Files,
+  FlaskConical,
   LayoutDashboard,
   MessageSquare,
   Search,
@@ -24,6 +25,7 @@ const navigation = [
     items: [
       { name: 'AI Chat', path: '/chat', icon: MessageSquare },
       { name: 'Search', path: '/search', icon: Search },
+      { name: 'Evaluation Lab', path: '/evaluation', icon: FlaskConical },
     ],
   },
 ]

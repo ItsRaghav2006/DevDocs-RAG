@@ -1,122 +1,224 @@
 # DevDocs-RAG
 
-DevDocs-RAG is a local documentation search and question-answering application. The React frontend uses a FastAPI backend to manage knowledge bases, index documents, search passages, and generate cited answers through Ollama. Hybrid search combines FAISS vector retrieval and BM25 with reciprocal rank fusion and cross-encoder reranking.
+**Local documentation search, cited answers, and inspectable RAG experiments.**
 
-The standard workflow is to create a knowledge base, upload TXT, Markdown, PDF, or DOCX files, and wait for indexing to report **Ready**. Use Search to inspect ranked passages and Chat to ask questions. Citations such as `[S1]` open the matching source card. A separate, read-only FastAPI documentation KB requires the corpus and index described below.
+![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB)
+![React and TypeScript](https://img.shields.io/badge/UI-React%20%2B%20TypeScript-3178C6)
+![CPU compatible](https://img.shields.io/badge/Inference-CPU%20compatible-596579)
+![Deployment](https://img.shields.io/badge/Deployment-local%20%2F%20self--hosted-596579)
 
-## Local quick start with Docker Compose
+DevDocs-RAG turns developer documentation into searchable knowledge bases and
+answers with source citations. It combines FastAPI, a React/Vite workspace,
+hybrid retrieval, and local Ollama inference. An offline evaluation layer makes
+retrieval quality, computational cost, provenance, and failure cases inspectable.
 
-Use Docker Desktop with Compose and Linux containers, Ollama, and Node.js 24 with npm. The optional built-in corpus setup also uses Git and Python 3.11 on the host. The examples use Windows PowerShell. Run them from the repository root unless indicated otherwise.
+**v1.1.0 trusted-local source release:** core document workflows are implemented; advanced
+verification and retrieval policies remain experimental. This trusted-machine
+application has no authentication or public-cloud deployment guarantee.
+See the [final security validation](docs/phase10-security-final.md) for measured results, residual risks and release conditions.
+The [release verification report](docs/final-release-verification.md) records the manual findings and regression results. The [acceptance guide](docs/manual-acceptance-v1.1.0.md) describes isolated local review.
+The image retains unfixed OS and pip-vendored advisories; the validated offline
+installation is not a security clearance for arbitrary networked builds or public deployment.
+Post-fix live Ollama regression was deferred because available RAM was insufficient;
+automated provider regressions passed. Historical live results are not post-fix verification.
 
-1. Start Ollama on the host. If it is not already running, run `ollama serve` in a separate terminal. Download the default model with `ollama pull qwen2.5:3b`.
-2. Build and start the API.
-   ```powershell
-   docker compose config --quiet
-   docker compose --progress plain build api
-   docker compose up -d --no-build api
-   curl.exe --fail http://localhost:8000/health
-   ```
-3. In another terminal, start the frontend.
-   ```powershell
-   cd ui
-   npm.cmd ci
-   npm.cmd run dev -- --host localhost --port 5173 --strictPort
-   ```
-4. Open `http://localhost:5173`. Create a KB and upload a small document to exercise indexing, Search, and Chat. API documentation is available at `http://localhost:8000/docs`.
+## See the application
 
-The API connects to host Ollama at `http://host.docker.internal:11434` by default. The Compose build uses a CPU-only PyTorch wheel for retrieval. Ollama runs separately and uses the host's resources. The first indexing or search operation may need to download the retrieval models. The health endpoint reports API liveness. Model availability and index readiness are checked when the corresponding operation runs.
+![Evaluation Lab with actual saved development results](docs/screenshots/01-evaluation-lab.png)
 
-The API has no authentication. Docker Compose binds port 8000 to `127.0.0.1` on the host, so use this setup on a trusted local machine. An existing API container must be recreated for a changed port binding to take effect.
+*Actual Edge capture of saved experiment summaries. These are preliminary
+training/development results, not official benchmark scores.*
 
-## Fresh-checkout data and persistence
+![Verified Chat and linked evidence](docs/screenshots/06-verified-chat-fixture.png)
 
-User-created KBs can be used immediately. To enable the built-in `fastapi` KB, prepare the official FastAPI documentation from a fresh checkout. Run the corpus acquisition once, since it expects the destination to be absent. The one-off ingestion container mounts a separate writable path for its output. The running API sees the same processed directory through its normal read-only mount.
+*Actual UI with controlled answer/verification responses. This demonstrates the
+interface, not live-model accuracy. A real Ollama smoke test is reported separately.*
 
-```powershell
-py -3.11 scripts/acquire_fastapi_docs.py
-docker compose run --rm --no-deps -v "${PWD}/data/raw:/work/raw:ro" -v "${PWD}/data/processed:/work/processed" api python -m src.ingestion.build_index --input-dir /work/raw/fastapi/docs/en/docs --output /work/processed/fastapi_chunks.jsonl
-docker compose run --rm --no-deps api python -m src.retrieval.build_vector_index --input data/processed/fastapi_chunks.jsonl --output-dir data/index --index-name fastapi
-```
+[Full screenshot gallery](docs/screenshots/README.md): Dashboard, KBs, Documents,
+Search, Chat, version comparison, Evaluation Lab, and Settings.
 
-Prepare these files before first searching the built-in KB. The acquisition script uses Git sparse checkout. The ingestion CLI defaults to 400 whitespace-counted tokens per chunk with an overlap of 50. Use `--chunk-size` and `--chunk-overlap` to set these values when generating the built-in corpus.
+## Why this project
 
-| Location | Contents |
+Developer questions depend on exact identifiers, code examples, and library
+versions. Fluency alone does not establish documentation support. DevDocs-RAG
+keeps passages visible, maps citations to sources, and offers optional checks
+and controlled experiments to investigate retrieval and verification failures.
+
+| Capability | Scope |
 | --- | --- |
-| `data/raw/fastapi` | Local FastAPI documentation checkout |
-| `data/processed` | Built-in corpus JSONL, mounted read-only at `/app/data/processed` |
-| `data/index` | Built-in FAISS index, metadata JSONL, and manifest, mounted at `/app/data/index` |
-| `data/kbs` | Writable KB registry, uploaded files, processed chunks, indexes, and job records, mounted at `/app/data/kbs` |
-| Compose volume `huggingface_cache` | Model downloads, mounted at `/root/.cache/huggingface` and reused across API recreations |
+| KB and document management | Isolated KBs; TXT, Markdown, text PDF and DOCX; persistent jobs; reindex and delete |
+| Hybrid Search | BGE + FAISS, BM25, RRF, MiniLM cross-encoder; vector-only alternative |
+| Grounded Chat | Local Ollama, `[S1]` citations, safe Markdown, source cards, bounded citation retry |
+| Retrieval diagnostics | Opt-in bounded candidate scores/ranks, fusion contributions and stage timings |
+| Experimental context/policies | Structured chunks, parent context, adaptive routing, recovery, selective reranking; baseline defaults preserved |
+| Verified answers | Opt-in claim/citation checks, source hashes, correction, partial answers and abstention; heuristics are not proof of truth |
+| Documentation editions | Immutable snapshots, edition selection and change comparison; version-scoped BM25 separate from the hybrid index |
+| Executable checks | Explicitly authorized offline Docker runner; no execution endpoint or API Docker socket |
+| Evaluation Lab | Validated read-only summaries, compatible comparisons and exports; unavailable metrics stay unavailable |
 
-The data directories and model cache are local artifacts. Keep the mounts and the named volume when recreating the API. Select a writable KB for uploads. PDF ingestion requires extractable text. Run OCR on image-only scans before uploading.
+Phase 9 JointVerify research remains on its separate branch. It is not a completed
+release capability, human-validated benchmark, or demonstrated research advance.
 
-## API examples
+## Architecture
 
-`/search` defaults to hybrid retrieval. To request vector-only search, set `mode` to `vector`. The examples use the built-in KB, so its corpus and index must be prepared first.
-
-```powershell
-$search = @{ query = 'How do I declare a dependency?'; mode = 'hybrid'; top_k = 5 } | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri http://localhost:8000/knowledge-bases/fastapi/search -ContentType application/json -Body $search
-
-$ask = @{ question = 'How do I declare a dependency?'; top_k = 5 } | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri http://localhost:8000/knowledge-bases/fastapi/ask -ContentType application/json -Body $ask
+```mermaid
+flowchart LR
+    Browser[React and Vite workspace] --> API[FastAPI]
+    API --> KB[Filesystem KB registry and jobs]
+    KB --> Index[Parser, chunks, embeddings and indexes]
+    API --> Search[FAISS and BM25, RRF, cross-encoder]
+    Search --> Context[Selected passages and citations]
+    Context --> Ollama[Local Ollama]
+    Ollama --> Grounding[Citation checks or opt-in verification]
+    Grounding --> Browser
+    Reports[Sanitized offline experiment summaries] --> API
+    API --> Cache[Persistent Hugging Face cache]
 ```
 
-Ask responses include an answer, an `answerable` flag, ordered sources, and timings. Citation numbers refer to that ordered source list. The API can retry once for missing citations and returns an unanswerable response when a usable grounded answer is unavailable.
+Standard Chat retrieves evidence before generation. Verified and versioned paths
+are explicit opt-ins; executable checks have a separate offline trust boundary.
+[Eight detailed architecture/workflow diagrams](docs/architecture.md) cover every path.
 
-## Configuration
+## Local quick start
 
-Copy [`.env.example`](.env.example) to the repository root as `.env` for optional Compose overrides. Compose passes only the variables listed in its service configuration. For a directly launched API, set variables in the shell before starting Uvicorn. The frontend reads its own Vite environment from `ui/`.
-
-### Effective settings
-
-| Variable | Scope and default | Effect |
-| --- | --- | --- |
-| `OLLAMA_BASE_URL` | API and Compose. `http://host.docker.internal:11434` | Ollama address. For a directly launched API with Ollama on the same host, use `http://127.0.0.1:11434`. |
-| `LLM_MODEL` | API and Compose. `qwen2.5:3b` | Ollama model name |
-| `LLM_TIMEOUT_SECONDS` | API and Compose. `120` | Per-attempt limit within the shared 300-second answer budget |
-| `MAX_UPLOAD_SIZE_BYTES` | API and Compose. `10485760` | Maximum upload size per file, 10 MiB by default |
-| `CORS_ALLOWED_ORIGINS` | API and Compose. `http://localhost:5173` | Comma-separated browser origins, including scheme and port |
-| `HF_HOME` | Hugging Face cache location. Compose sets `/root/.cache/huggingface` | Model cache location backed by the Compose volume |
-| `KB_ROOT` | Direct API environment. Repository-level `data/kbs` with the standard checkout | Writable KB data and registry location |
-| `VECTOR_INDEX_DIR` | Direct API environment. `data/index` | Built-in KB FAISS index directory |
-| `PROCESSED_CHUNKS_PATH` | Direct API environment. `data/processed/fastapi_chunks.jsonl` | Built-in KB corpus used by BM25 |
-| `EMBEDDING_MODEL` | Direct API environment. `BAAI/bge-small-en-v1.5` | Expected embedding model during retrieval. It must match index metadata. Writable KB indexing uses the default embedding model. |
-| `RERANK_MODEL` | Direct API environment. `cross-encoder/ms-marco-MiniLM-L-6-v2` | Cross-encoder model used for hybrid search |
-| `TOP_N_CANDIDATES`, `RERANK_CANDIDATES`, `RRF_K` | Direct API environment. `50`, `30`, `60` | Candidates per retriever, fused candidates passed to reranking, and RRF rank constant |
-| `VITE_API_BASE_URL` | Frontend. `http://localhost:8000` | API base URL used for requests and Swagger links. Set it before starting Vite or building the frontend. |
-
-The API settings above marked **Direct API environment** are read from the process environment. The current Compose file does not forward them from the root `.env`.
-
-### Informational metadata
-
-`GET /config` reports the provider from the generation implementation. `LLM_PROVIDER` is not a provider-selection variable. `CHUNK_SIZE`, `CHUNK_OVERLAP`, and `FINAL_TOP_K` affect reported metadata only. Configure built-in corpus chunking through the CLI. Upload indexing uses the default chunking configuration, and requests control result count through `top_k`, which defaults to 5.
-
-## Development checks
-
-For local backend development, use Python 3.11. From the repository root in PowerShell:
+Prerequisites: Docker Desktop with Linux containers, Docker Compose, Ollama,
+and Node.js 24. Local Python development requires **3.11**. Examples use Windows
+PowerShell. First setup needs package/model downloads; inference uses local CPU
+and RAM, with no paid API key.
 
 ```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+ollama pull qwen2.5:3b
+# Run ollama serve only if the Ollama application is not already serving.
+
+# Repository root
+docker compose config --quiet
+docker compose --progress plain build api
+docker compose -f docker-compose.yml -f docker-compose.lab.yml up -d --no-build api
+curl.exe --fail http://localhost:8000/health
+
+# Another terminal
+cd ui
+npm.cmd ci
+npm.cmd run dev -- --host localhost --port 5173 --strictPort
+```
+
+Open **http://localhost:5173**. Create a KB, upload a document, wait for **Ready**,
+then use Search and Chat. Swagger: **http://localhost:8000/docs**.
+The Lab overlay serves five saved aggregate summaries. It does not run experiments.
+Fresh checkouts contain no user documents, indexes, or downloaded models.
+The read-only FastAPI KB needs [separate initialization](docs/setup.md#fresh-checkout-data-and-persistence).
+
+Compose binds the API to **127.0.0.1:8000** and reaches Windows Ollama through
+`host.docker.internal:11434`. Keep `data/kbs`, `data/index`, `data/processed`, and
+the named `huggingface_cache` volume when recreating the API. Serve the frontend separately.
+
+### Configuration and API
+
+Copy [`.env.example`](.env.example) to `.env` for settings explicitly forwarded
+by Compose. Set `VITE_API_BASE_URL` in `ui/.env.local` before starting/building
+Vite if needed. Never put secrets in browser-visible `VITE_*` variables.
+`GET /config` exposes public metadata; it does not edit settings.
+
+```powershell
+$kb = 'my-docs' # An existing indexed KB
+$body = @{ question = 'How is this API configured?'; top_k = 5 } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri "http://localhost:8000/knowledge-bases/$kb/ask" -ContentType application/json -Body $body
+```
+
+[Installation and effective configuration](docs/setup.md) ·
+[API and errors](docs/api.md) · [Frontend and routing](ui/README.md)
+
+## Measured retrieval results
+
+These historical CPU experiments are **preliminary**. FastAPI annotations are
+AI-assisted and provisional. External results use training subsets, not official
+test splits. Values below are **nDCG@10**, not accuracy.
+
+| Dataset/protocol | BM25 | Dense | Hybrid RRF | Reranked hybrid |
+| --- | ---: | ---: | ---: | ---: |
+| FastAPI Phase 1E: 30 development queries, 29 metric-eligible | 0.8951 | 0.9498 | 0.9452 | 0.9558 |
+| SciFact: 200 training queries, full candidate corpus | 0.669 | 0.753 | 0.738 | 0.744 |
+| StackOverflowQA: 300 training queries, full candidate corpus | 0.632 | 0.777 | 0.734 | 0.542 |
+
+Reranking can be expensive and harmful. On StackOverflowQA, hybrid nDCG@10 fell
+from 0.734 to 0.542 with reranking, while p50 increased from 1,007 to 6,516 ms.
+On SciFact it improved nDCG@10 modestly but increased p50 from 63 to 6,792 ms.
+Dense was the strongest tested external strategy at nDCG@10. Later adaptive
+experiments did not establish superiority over hybrid RRF. Different corpus,
+cutoff, threading and candidate protocols must not be pooled into one score.
+
+[FastAPI protocol/results](docs/phase1e-baseline-results.md) ·
+[External results](docs/external-baseline-results.md) ·
+[Adaptive comparison](docs/development-retrieval-comparison.md) ·
+[Refinement and settled cost](docs/adaptive-policy-refinement.md)
+
+## Testing and reproducibility
+
+```powershell
+# In an activated Python 3.11 virtual environment; install dev extras once
 python -m pip install -e ".[dev]"
 python -m pytest -v
-ruff check .
+python -m ruff check .
+
+# From ui/
+npm.cmd run lint
+npm.cmd run build
+node tests/chat-layout.e2e.mjs
+node tests/documents-loading.e2e.mjs
 ```
 
-To launch the API directly after activating the environment:
+Edge regressions need Vite and use controlled API fixtures. The Evaluation Lab
+test also uses an isolated API: [browser test instructions](ui/README.md#browser-regressions).
+[Offline sandbox tests](docs/executable-code-verification.md) require explicit
+execution authorization and an existing compatible Docker image.
 
-```powershell
-$env:OLLAMA_BASE_URL = 'http://127.0.0.1:11434'
-python -m uvicorn src.api.main:app --reload
+The [release audit](docs/phase10-release-audit.md) separates passing Linux regression,
+post-restart Windows environment failures, live inference, and mocked UI testing.
+CI runs Python lint/tests/Docker build and frontend lint/build. Edge is a local check.
+
+## Repository map
+
+```text
+src/api/           FastAPI contracts, diagnostics, editions and read-only Lab
+src/ingestion/     Extraction, parser, fixed and structured chunking
+src/retrieval/     Embeddings, FAISS, BM25, fusion, policies and context
+src/generation/    Ollama, grounding, claim checks, correction and abstention
+src/evaluation/    Research schemas, metrics, runners, exports and code sandbox
+ui/src/            React workspace, services and typed API integration
+ui/tests/          Headless Edge regressions
+tests/             Backend and evaluation tests
+benchmarks/        Small fixtures and sanitized Lab preview
+scripts/           Acquisition and report preparation
+docs/              Architecture, protocols, security, screenshots and setup
+data/              Ignored local KBs, corpora, indexes and raw research
 ```
 
-The production Docker image excludes development extras. This alternative installs the declared test extras in a disposable Compose test container and uses an isolated KB root.
+## Limitations and next work
 
-```powershell
-docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm --no-deps -e KB_ROOT=/tmp/devdocs-test-kbs api sh -c "python -m pip install '.[dev]' && python -m pytest -v && python -m ruff check ."
-```
+- Trusted local, single-process deployment: no authentication or distributed worker.
+- PDF needs extractable text; no OCR. Whitespace chunk counts are not model tokens.
+- Chat returns complete answers rather than token streams. Conversation messages
+  are page-local state, not a persisted server-side chat history; request defaults
+  can be saved separately in browser storage.
+- Citation validity, content integrity, lexical support and code execution establish
+  different properties. None guarantees general semantic correctness.
+- Operator-supplied version metadata is not authenticated upstream provenance.
+  Missing originals or correct paraphrases can trigger conservative abstention.
+- Sandboxes share a kernel/VM; no absolute isolation guarantee. Execution stays offline.
+- Raw research artifacts are not shipped. Reproducing historical runs requires their
+  inputs and protocols; the bundled Lab report is an aggregate preview.
 
-From `ui/` in Windows PowerShell, run `npm.cmd run lint` and `npm.cmd run build`. With Edge installed and Vite running at `http://localhost:5173`, run `node tests/documents-loading.e2e.mjs` for the mocked Documents regression. See the [frontend guide](ui/README.md) for setup and routing requirements.
+Next: independent annotation review, controlled joint-verification research on its
+separate branch, deployment hardening, and measured resource improvements.
+No research superiority or production readiness is claimed.
 
-The current GitHub Actions workflow runs Python lint, pytest with coverage, and a Docker build in one job. A separate Node.js 24 job runs `npm ci`, `npm run lint`, and `npm run build` from `ui/`. The Edge Documents regression is a local check and does not run in CI.
+## Documentation and attribution
+
+[Architecture](docs/architecture.md) · [Security](docs/security.md) ·
+[Release notes](docs/release-v1.1.0.md) · [Changelog](CHANGELOG.md) ·
+[Evaluation methodology](docs/evaluation.md) · [Lab reproduction](docs/evaluation-lab.md)
+
+**License status:** no project-wide license grant is currently present. Do not
+assume an open-source license has been assigned. Dependencies and datasets retain
+their owners' licenses: [third-party notices](docs/third-party-notices.md).
+Choosing a project license requires maintainer approval.

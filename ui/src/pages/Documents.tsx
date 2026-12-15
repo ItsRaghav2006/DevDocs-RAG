@@ -1,3 +1,4 @@
+import SnapshotManager from '../components/research/SnapshotManager'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import {
@@ -624,6 +625,7 @@ export default function Documents() {
           </ul>
         )}
       </section>
+      {selectedKbId && <SnapshotManager kbId={selectedKbId} documents={documents} />}
     </div>
   )
 }

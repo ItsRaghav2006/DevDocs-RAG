@@ -19,6 +19,7 @@ data/processed/*
 data/index/*
 !data/index/.gitkeep
 /data/kbs/
+/data/research/
 /data/kbs_backup_before_migration/
 /src/data/kbs_backup/
 /docker-build-error.txt
@@ -27,5 +28,16 @@ data/index/*
 /diagnostics/
 
 # Local tooling
+.freebuff/
+.cache/
+huggingface_cache/
+*.faiss
+*.gguf
+*.safetensors
+*.onnx
 .idea/
 .vscode/
+
+# Local release-audit output and downloaded research dependencies
+/.vite/
+/research/**/wheelhouse/

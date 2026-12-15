@@ -26,13 +26,56 @@ npm.cmd run lint
 npm.cmd run build
 ```
 
-With the Vite dev server still running on `http://localhost:5173`, run the Documents regression in a separate terminal from `ui/`:
+## Browser regressions
+
+With Vite at `http://localhost:5173`, run these from `ui/`:
 
 ```powershell
+node tests/chat-layout.e2e.mjs
 node tests/documents-loading.e2e.mjs
 ```
 
-The regression uses headless Microsoft Edge and mocks API responses targeting the default `http://localhost:8000` base URL. It covers switching KBs with pending requests, uploading during the initial load, overlapping polling and refresh, and refresh after an error. The Windows Edge path is used by default. Set `EDGE_PATH` in the test command's environment when Edge is installed elsewhere. This check runs separately from the current GitHub Actions workflow.
+These use headless Edge and controlled API responses at the default frontend API
+base URL `http://localhost:8000`. Chat covers long Markdown, source toggles,
+citation interactions, independent conversation scrolling and layouts down to
+320?480. Documents covers pending uploads, rapid KB changes, overlapping refresh
+and polling, late responses, and error recovery. Set `EDGE_PATH` if Edge is not
+at its default Windows installation path. These are local checks, not CI tests.
+
+### Evaluation Lab integration
+
+`node tests/evaluation-lab.e2e.mjs` also needs an isolated API at
+`http://127.0.0.1:18008` serving the bundled aggregate preview. The test uses Phase 4E, Phase 4F and SciFact for historical comparison.
+Do not point this integration test at production KB storage.
+
+From the repository root, in a dedicated API terminal (using installed Python dependencies):
+
+```powershell
+$env:KB_ROOT = "$PWD/data/research/phase10/browser-kbs"
+$env:VECTOR_INDEX_DIR = "$PWD/data/research/phase10/browser-index"
+$env:PROCESSED_CHUNKS_PATH = "$PWD/data/research/phase10/absent.jsonl"
+$env:DEVDOCS_LAB_DIR = "$PWD/benchmarks/lab-preview"
+python -m uvicorn src.api.main:app --host 127.0.0.1 --port 18008
+```
+
+Additional local reports can be prepared from saved artifacts. See [report preparation](../docs/evaluation-lab.md).
+Then from `ui/` in another terminal:
+
+```powershell
+$env:DEVDOCS_PHASE8_API = 'http://127.0.0.1:18008'
+$env:DEVDOCS_PHASE8_KB_ROOT = "$((Get-Location).Parent.FullName)/data/research/phase10/browser-kbs"
+# Optional: capture genuine screenshots into an ignored directory
+$env:DEVDOCS_SCREENSHOTS = "$((Get-Location).Parent.FullName)/data/research/phase10/screenshots"
+node tests/evaluation-lab.e2e.mjs
+```
+
+The optional local fixture root is restricted to that exact isolated directory.
+Without it, the existing disposable Docker API must be named
+`devdocs-phase8-browser`. Both variants create an intact-upload fixture for
+snapshot migration; neither fixture performs real embedding/indexing. Catalog,
+exports, snapshots, migration and versioned BM25 use the real isolated API;
+model/verification answers and live vector diagnostics are controlled fixtures.
+All seven routes are checked at 768?1024 and 390?800 without page overflow.
 
 ## Serve a production build locally
 

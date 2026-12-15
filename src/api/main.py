@@ -11,8 +11,11 @@ from time import perf_counter
 
 from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from src.api.diagnostics import DiagnosticsRequest, DiagnosticsResponse, diagnose
+from src.api.evaluation_lab import router as evaluation_router
 from src.api.schemas import (
     AskRequest,
     AskResponse,
@@ -26,8 +29,10 @@ from src.api.schemas import (
     SearchResponse,
     SearchResultResponse,
 )
+from src.api.versioned import make_router
 from src.generation.grounded import REFUSAL, generate_grounded_answer
 from src.generation.ollama import OllamaError, OllamaProvider, OllamaTimeoutError
+from src.generation.verified_qa import DecisionPolicy, VerifiedAnswer, run_verified_qa
 from src.ingestion.extractors import SUPPORTED_EXTENSIONS, validate_upload
 from src.knowledge_base_indexing import IndexingError
 from src.knowledge_base_records import DocumentRecord, DocumentStore, JobStore
@@ -292,7 +297,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="DevDocs RAG",
-    version="0.1.0",
+    version="1.1.0",
     description="Hybrid developer-documentation search and cited Q&A system.",
     lifespan=lifespan,
 )
@@ -353,6 +358,55 @@ def vector_search(request: SearchRequest) -> SearchResponse:
         ],
         timings_ms=timings,
     )
+
+
+@app.post("/search/diagnostics", response_model=DiagnosticsResponse, tags=["diagnostics"])
+def retrieval_diagnostics(
+    request: DiagnosticsRequest, download: bool = False
+) -> JSONResponse:
+    try:
+        searcher = _get_vector_searcher() if request.mode == "vector" else _get_hybrid_searcher()
+        return diagnose(searcher, request, download)
+    except (FileNotFoundError, IndexArtifactError) as error:
+        raise HTTPException(status_code=503, detail="Retrieval index unavailable") from error
+    except (EmbeddingError, ValueError) as error:
+        raise HTTPException(
+            status_code=422, detail="Invalid diagnostic request or limits"
+        ) from error
+
+
+@app.post(
+    "/knowledge-bases/{kb_id}/search/diagnostics",
+    response_model=DiagnosticsResponse,
+    tags=["diagnostics"],
+)
+def kb_retrieval_diagnostics(
+    kb_id: str, diagnostic: DiagnosticsRequest, request: Request, download: bool = False
+) -> JSONResponse:
+    registry = _get_registry()
+    try:
+        lock = registry.lock_for(kb_id)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail="Invalid knowledge-base ID") from error
+    except KeyError as error:
+        raise HTTPException(status_code=404, detail="Knowledge base not found") from error
+    with lock:
+        kb = _knowledge_base_or_404(registry, kb_id)
+        try:
+            hybrid = (
+                _get_hybrid_searcher() if kb.built_in else
+                _get_kb_hybrid_searcher(registry, request.app.state.kb_service, kb_id)
+            )
+            searcher = hybrid.vector_searcher if diagnostic.mode == "vector" else hybrid
+            return diagnose(searcher, diagnostic, download)
+        except (FileNotFoundError, IndexArtifactError) as error:
+            raise HTTPException(
+                status_code=503, detail="Knowledge-base index unavailable"
+            ) from error
+        except (EmbeddingError, ValueError) as error:
+            raise HTTPException(
+                status_code=422, detail="Invalid diagnostic request or limits"
+            ) from error
 
 
 @app.post("/ask", response_model=AskResponse, tags=["generation"])
@@ -919,3 +973,43 @@ def delete_knowledge_base(kb_id: str, request: Request) -> Response:
         raise HTTPException(status_code=404, detail="Knowledge base not found") from error
 
     return Response(status_code=204)
+
+
+class VerifiedAskRequest(AskRequest):
+    policy: DecisionPolicy = DecisionPolicy()
+    kb_id: str = "fastapi"
+
+
+@app.post("/ask/verified", response_model=VerifiedAnswer, tags=["generation"])
+def ask_verified(payload: VerifiedAskRequest, request: Request) -> VerifiedAnswer:
+    """Opt-in static verification; legacy endpoints and defaults are unchanged."""
+    registry = _get_registry()
+    try:
+        lock = registry.lock_for(payload.kb_id)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    except KeyError as error:
+        raise HTTPException(status_code=404, detail="Knowledge base not found") from error
+
+    from src.versioned_sources import resolve_legacy
+
+    originals: dict[str, str] = {}
+
+    def retrieve():
+        with lock:
+            kb = _knowledge_base_or_404(registry, payload.kb_id)
+            searcher = (_get_hybrid_searcher() if kb.built_in else
+                        _get_kb_hybrid_searcher(
+                            registry, request.app.state.kb_service, payload.kb_id))
+            rows = searcher.search(payload.question, top_k=payload.top_k).results
+            rows, sources = resolve_legacy(registry.root / kb.id, rows)
+            originals.update(sources)
+            return rows
+
+    return run_verified_qa(payload.question, retrieve, _get_llm_provider().generate,
+                           policy=payload.policy, source_texts=originals)
+
+
+app.include_router(make_router(lambda: _get_registry(), lambda: _get_llm_provider()))
+
+app.include_router(evaluation_router)

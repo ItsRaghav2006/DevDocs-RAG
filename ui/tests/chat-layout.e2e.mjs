@@ -72,7 +72,7 @@ try {
     timings_ms: { total: 1 } },
   ]
   let askCount = 0
-  const origin = 'http://localhost:5173'
+  const origin = process.env.DEVDOCS_BROWSER_ORIGIN ?? 'http://localhost:5173'
   const fulfill = (request, body, status = 200) => rpc('Fetch.fulfillRequest', {
     requestId: request.requestId, responseCode: status,
     responseHeaders: [

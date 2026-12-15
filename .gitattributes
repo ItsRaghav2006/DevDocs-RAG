@@ -1,0 +1,4 @@
+# These JSON files have published byte-level SHA-256 references.
+/benchmarks/fastapi_pilot_v0.1.json text eol=lf
+/benchmarks/reviews/ai-assisted-v0.2.0/input-snapshot.json text eol=lf
+/benchmarks/lab-preview/*.json text eol=lf

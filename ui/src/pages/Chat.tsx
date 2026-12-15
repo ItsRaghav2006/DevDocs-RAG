@@ -13,6 +13,12 @@ import {
 } from 'lucide-react'
 
 import AnswerMarkdown from '../components/chat/AnswerMarkdown'
+import VerificationPanel from '../components/chat/VerificationPanel'
+import VersionPicker from '../components/research/VersionPicker'
+import type { EditionChoice } from '../components/research/VersionPicker'
+import api from '../services/api'
+import { fieldClass, preferences, versionPath } from '../services/research'
+import type { SourceProof, Verified, VersionSelection } from '../services/research'
 import askService from '../services/askService'
 import type { ApiError } from '../services/api'
 import knowledgeBaseService from '../services/knowledgeBaseService'
@@ -28,6 +34,8 @@ interface ConversationMessage {
   content: string
   answerable?: boolean
   sources?: SearchResult[]
+  verified?: Verified
+  edition?: string
 }
 
 function getAskError(error: unknown): { message: string; canRetry: boolean } {
@@ -69,7 +77,7 @@ function getAskError(error: unknown): { message: string; canRetry: boolean } {
   }
 }
 
-function Citation({ source, id, number }: { source: SearchResult; id: string; number: number }) {
+function Citation({ source, id, number, proof }: { source: SearchResult; id: string; number: number; proof?: SourceProof }) {
   const heading = source.heading_path.join(' / ')
 
   return (
@@ -96,6 +104,12 @@ function Citation({ source, id, number }: { source: SearchResult; id: string; nu
           {source.text}
         </p>
         <p className="mt-3 text-xs text-slate-500">
+          {proof && <span className="mb-1 block break-all">
+            Provenance: {proof.provenance.replaceAll('_', ' ')}
+            {proof.version && ' · v'+proof.version}{proof.source_revision && ' · '+proof.source_revision}
+            {proof.start_line && ' · lines '+proof.start_line+'–'+(proof.end_line ?? proof.start_line)}
+            {proof.source_sha256 && ' · SHA-256 '+proof.source_sha256}
+          </span>}
           Relevance score: {source.score.toFixed(3)}
         </p>
       </div>
@@ -119,6 +133,7 @@ function AssistantResponse({ message }: { message: ConversationMessage }) {
             Insufficient evidence
           </div>
         )}
+        {message.edition && <p className="text-sm font-semibold text-blue-300">{message.edition}</p>}
         <AnswerMarkdown content={message.content} sourceIds={message.answerable ? sourceIds : []} />
         {sources.length > 0 && (
           <div className="space-y-2">
@@ -126,10 +141,13 @@ function AssistantResponse({ message }: { message: ConversationMessage }) {
               Sources
             </h3>
             {sources.map((source, index) => (
-              <Citation key={sourceIds[index]} id={sourceIds[index]} number={index + 1} source={source} />
+              <Citation key={sourceIds[index]} id={sourceIds[index]} number={index + 1} source={source}
+                proof={message.verified?.verification?.sources.find(item =>
+                  item.marker === '[S'+(index+1)+']')} />
             ))}
           </div>
         )}
+        {message.verified && <VerificationPanel result={message.verified} />}
         {message.answerable === true && sources.length === 0 && (
           <p className="text-xs text-slate-500">
             No source passages were returned.
@@ -149,6 +167,8 @@ export default function Chat() {
   const [selectedKbId, setSelectedKbId] = useState('')
   const [knowledgeBasesLoading, setKnowledgeBasesLoading] = useState(true)
   const [knowledgeBaseError, setKnowledgeBaseError] = useState('')
+  const [mode, setMode] = useState<'standard' | 'verified' | 'versioned'>('standard')
+  const [edition, setEdition] = useState<EditionChoice>({ library: '', first: '', second: '' })
   const [question, setQuestion] = useState('')
   const [messages, setMessages] = useState<ConversationMessage[]>([])
   const [submitting, setSubmitting] = useState(false)
@@ -222,20 +242,43 @@ export default function Chat() {
       }
 
       try {
-        const response: AskResponse = await askService.askKnowledgeBase(
-          selectedKbId,
-          { question: trimmedQuestion, top_k: 5 },
-          request.signal,
-        )
-        if (request.signal.aborted) return
-        const message: ConversationMessage = {
-          id: createMessageId(),
-          role: 'assistant',
-          content: response.answer,
-          answerable: response.answerable,
-          sources: response.sources,
+        const messagesFromAnswer: ConversationMessage[] = []
+        const toMessage = (verified: Verified, scope?: string): ConversationMessage => ({
+          id: createMessageId(), role: 'assistant', content: verified.answer,
+          answerable: verified.decision !== 'abstain', sources: verified.sources,
+          verified, edition: scope,
+        })
+        const { top_k, ...policy } = preferences()
+        if (mode === 'standard') {
+          const response: AskResponse = await askService.askKnowledgeBase(
+            selectedKbId, { question: trimmedQuestion, top_k }, request.signal,
+          )
+          messagesFromAnswer.push({ id: createMessageId(), role: 'assistant', content: response.answer,
+            answerable: response.answerable, sources: response.sources })
+        } else {
+          const config = { signal: request.signal, timeout: policy.timeout_seconds*1000+15_000 }
+          if (mode === 'verified') {
+            const { data } = await api.post<Verified>('/ask/verified',
+              { question: trimmedQuestion, kb_id: selectedKbId, top_k, policy }, config)
+            messagesFromAnswer.push(toMessage(data))
+          } else {
+            const { data } = await api.post<{ selection: VersionSelection; answers: (Verified | null)[] }>(
+              versionPath(selectedKbId)+'/ask', { question: trimmedQuestion, top_k, policy,
+                library: edition.library || null, versions: [edition.first, edition.second].filter(Boolean),
+                compare: Boolean(edition.second), unspecified: 'highest_stable' }, config)
+            for (const [index, group] of data.selection.groups.entries()) {
+              const scope = group.scope.library+' '+group.scope.version+' · '+group.scope.release_id
+              const answer = data.answers[index]
+              messagesFromAnswer.push(answer ? toMessage(answer, scope) : {
+                id: createMessageId(), role: 'assistant', content: 'Edition answer unavailable within the request deadline.', edition: scope,
+              })
+            }
+            if (!messagesFromAnswer.length) messagesFromAnswer.push({ id: createMessageId(), role: 'assistant',
+              content: 'Edition selection: '+data.selection.reason.replaceAll('_', ' ')+'.' })
+          }
         }
-        setMessages((current) => [...current, message])
+        if (request.signal.aborted) return
+        setMessages(current => [...current, ...messagesFromAnswer])
         setQuestion('')
       } catch (error) {
         if (request.signal.aborted) return
@@ -249,7 +292,7 @@ export default function Chat() {
         }
       }
     },
-    [selectedKbId],
+    [selectedKbId, mode, edition],
   )
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -297,6 +340,8 @@ export default function Chat() {
       </div>
 
       <div className="mb-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 [@media(max-height:540px)]:mb-2 [@media(max-height:540px)]:p-2">
+        <div className="grid grid-cols-2 items-end gap-2 sm:max-w-xl">
+        <div className="min-w-0">
         <label
           htmlFor="chat-knowledge-base"
           className="mb-2 block text-sm font-medium text-slate-300 [@media(max-height:540px)]:sr-only"
@@ -308,6 +353,7 @@ export default function Chat() {
           value={selectedKbId}
           onChange={(event) => {
             setSelectedKbId(event.target.value)
+            setEdition({ library: '', first: '', second: '' })
             setMessages([])
             setQuestion('')
             setSubmitError('')
@@ -327,6 +373,21 @@ export default function Chat() {
             </option>
           ))}
         </select>
+        </div>
+        <label className="grid min-w-0 gap-2 text-sm text-slate-300">
+          <span className="[@media(max-height:540px)]:sr-only">Answer mode</span>
+          <select className={fieldClass+' h-[42px] w-full'} value={mode} disabled={submitting}
+            onChange={e => { setMode(e.target.value as typeof mode); setRetryQuestion(null); setSubmitError('') }}>
+            <option value="standard">Standard</option><option value="verified">Verified</option>
+            <option value="versioned">Versioned verified</option>
+          </select>
+        </label>
+        </div>
+        {mode === 'versioned' && <details className="mt-2 max-h-24 overflow-auto text-sm sm:max-h-44">
+          <summary className="cursor-pointer text-blue-300">Documentation editions {edition.first && ' / '+edition.first}{edition.second && ' / '+edition.second}</summary>
+          <VersionPicker kbId={selectedKbId} value={edition} onChange={setEdition} disabled={submitting} />
+        </details>}
+
         {!knowledgeBasesLoading && !knowledgeBaseError && knowledgeBases.length === 0 && (
           <p className="mt-2 text-xs text-slate-500">
             No knowledge bases are available.

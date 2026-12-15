@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "id": "verified-qa-smoke",
+  "benchmark": "synthetic-grounding",
+  "split": "synthetic",
+  "classification": "synthetic-smoke",
+  "protocol": "static-claim-correspondence",
+  "queries": 1,
+  "cohort_sha256": null,
+  "benchmark_sha256": null,
+  "corpus_sha256": null,
+  "revision": null,
+  "cpu_threads": null,
+  "models": {
+    "generation": "qwen2.5:3b"
+  },
+  "strategies": [
+    {
+      "name": "verified-qa",
+      "quality": {},
+      "costs": {
+        "wall_ms": 13745.227600011276,
+        "process_cpu_ms": 46.875,
+        "ollama_cpu_ms": null
+      },
+      "outcomes": {
+        "supported_claim_rate": 1.0,
+        "citation_validity_rate": 1.0,
+        "answer_coverage_proxy": 1.0,
+        "corrections_accepted": 0.0,
+        "model_calls": 1.0,
+        "abstentions": 0.0
+      },
+      "queries": {}
+    }
+  ],
+  "traces": []
+}
